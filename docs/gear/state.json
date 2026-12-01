@@ -1,11 +1,11 @@
 {
-  "decided": "2026-11-27",
-  "for": "2026-11-30",
-  "spot": 358.54,
+  "decided": "2026-11-30",
+  "for": "2026-12-02",
+  "spot": 354.0,
   "gear": "wheel",
   "signals": {
-    "close": 358.54,
-    "sma": 304.82,
+    "close": 354.0,
+    "sma": 305.28,
     "rv": 27.9,
     "rv_median": 23.3,
     "up": true,
@@ -33,11 +33,12 @@
   "pick": null,
   "orders": [],
   "why": [
-    "gear WHEEL: close 358.54 above its 200-day average 304.82; 21-day vol 27.9% above its 1-year median 23.3%",
-    "credit signal unavailable (FRED BAA10Y not read: The read operation timed out): no new put tonight"
+    "gear WHEEL: close 354.00 above its 200-day average 305.28; 21-day vol 27.9% above its 1-year median 23.3%",
+    "stale: the last close is 2026-11-30, but 2026-12-02 follows 2026-12-01, which Sanji has not resolved yet. No new orders this run."
   ],
-  "generated_utc": "2026-11-28T16:38:24Z",
+  "stale": true,
+  "generated_utc": "2026-12-01T20:24:52Z",
   "session": "platform",
-  "run": "https://github.com/yangpuhan/Fintech535/actions/runs/46165933154",
+  "run": "https://github.com/yangpuhan/Fintech535/actions/runs/46736770325",
   "open_orders": []
 }
