@@ -110,5 +110,16 @@
     "rv_median": 23.3,
     "orders": [],
     "why": "credit signal unavailable (FRED BAA10Y not read: The read operation timed out): no new put tonight"
+  },
+  {
+    "decided": "2026-12-02",
+    "for": "2026-12-03",
+    "gear": "wheel",
+    "close": 350.95,
+    "sma": 306.19,
+    "rv": 26.8,
+    "rv_median": 23.3,
+    "orders": [],
+    "why": "credit signal unavailable (FRED BAA10Y not read: The read operation timed out): no new put tonight"
   }
 ]

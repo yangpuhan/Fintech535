@@ -1,12 +1,12 @@
 {
-  "decided": "2026-12-01",
-  "for": "2026-12-02",
-  "spot": 351.19,
+  "decided": "2026-12-02",
+  "for": "2026-12-03",
+  "spot": 350.95,
   "gear": "wheel",
   "signals": {
-    "close": 351.19,
-    "sma": 305.76,
-    "rv": 27.7,
+    "close": 350.95,
+    "sma": 306.19,
+    "rv": 26.8,
     "rv_median": 23.3,
     "up": true,
     "calm": false,
@@ -15,7 +15,7 @@
     "lookback": 252
   },
   "earnings": {
-    "next": null,
+    "next": "2027-02-01",
     "estimated": true
   },
   "book": {
@@ -33,11 +33,11 @@
   "pick": null,
   "orders": [],
   "why": [
-    "gear WHEEL: close 351.19 above its 200-day average 305.76; 21-day vol 27.7% above its 1-year median 23.3%",
+    "gear WHEEL: close 350.95 above its 200-day average 306.19; 21-day vol 26.8% above its 1-year median 23.3%",
     "credit signal unavailable (FRED BAA10Y not read: The read operation timed out): no new put tonight"
   ],
-  "generated_utc": "2026-12-02T05:23:34Z",
+  "generated_utc": "2026-12-03T01:35:28Z",
   "session": "platform",
-  "run": "https://github.com/yangpuhan/Fintech535/actions/runs/46816355565",
+  "run": "https://github.com/yangpuhan/Fintech535/actions/runs/47012341280",
   "open_orders": []
 }
