@@ -1,12 +1,12 @@
 {
-  "decided": "2026-12-07",
-  "for": "2026-12-09",
-  "spot": 349.46,
+  "decided": "2026-12-08",
+  "for": "2026-12-10",
+  "spot": 354.05,
   "gear": "wheel",
   "signals": {
-    "close": 349.46,
-    "sma": 307.45,
-    "rv": 18.6,
+    "close": 354.05,
+    "sma": 307.89,
+    "rv": 18.9,
     "rv_median": 23.4,
     "up": true,
     "calm": true,
@@ -33,12 +33,12 @@
   "pick": null,
   "orders": [],
   "why": [
-    "gear WHEEL: close 349.46 above its 200-day average 307.45; 21-day vol 18.6% at or below its 1-year median 23.4%",
-    "stale: the last close is 2026-12-07, but 2026-12-09 follows 2026-12-08, which Sanji has not resolved yet. No new orders this run."
+    "gear WHEEL: close 354.05 above its 200-day average 307.89; 21-day vol 18.9% at or below its 1-year median 23.4%",
+    "stale: the last close is 2026-12-08, but 2026-12-10 follows 2026-12-09, which Sanji has not resolved yet. No new orders this run."
   ],
   "stale": true,
-  "generated_utc": "2026-12-08T20:01:35Z",
+  "generated_utc": "2026-12-09T15:57:36Z",
   "session": "platform",
-  "run": "https://github.com/yangpuhan/Fintech535/actions/runs/48148304697",
+  "run": "https://github.com/yangpuhan/Fintech535/actions/runs/48342170927",
   "open_orders": []
 }

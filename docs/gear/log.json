@@ -154,5 +154,16 @@
     "rv_median": 23.4,
     "orders": [],
     "why": "stale: the last close is 2026-12-07, but 2026-12-09 follows 2026-12-08, which Sanji has not resolved yet. No new orders this run."
+  },
+  {
+    "decided": "2026-12-08",
+    "for": "2026-12-10",
+    "gear": "wheel",
+    "close": 354.05,
+    "sma": 307.89,
+    "rv": 18.9,
+    "rv_median": 23.4,
+    "orders": [],
+    "why": "stale: the last close is 2026-12-08, but 2026-12-10 follows 2026-12-09, which Sanji has not resolved yet. No new orders this run."
   }
 ]
