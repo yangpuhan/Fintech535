@@ -5,8 +5,11 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var BASE = new URL('.', document.currentScript.src).href;
-  var GREEN = '#2ca02c', GREY = '#7f7f7f', BLUE = '#1f77b4', RED = '#d62728';
-  var FONT = '-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif';
+  var css = getComputedStyle(document.documentElement);
+  var v = function (n) { return css.getPropertyValue(n).trim(); };
+  var C = { sig: v('--sig'), spy: v('--spy'), ctl: v('--ctl'), ink: v('--ink'), muted: v('--muted'), hair: v('--hair'), rule: v('--rule') };
+  var SANS = v('--sans');
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
@@ -16,13 +19,11 @@
   // signed percentage with a real minus sign
   function pct(x, d) {
     if (x == null) return '–';
-    d = d == null ? 1 : d;
-    var s = Math.abs(x).toFixed(d) + '%';
+    var s = Math.abs(x).toFixed(d == null ? 1 : d) + '%';
     return x > 0 ? '+' + s : x < 0 ? '−' + s : s;
   }
   function num(x, d) { return x == null ? '–' : (x < 0 ? '−' : '') + Math.abs(x).toFixed(d == null ? 1 : d) + '%'; }
   function cls(x) { return x == null ? '' : x > 0 ? 'pos' : x < 0 ? 'neg' : ''; }
-  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   function day(s) {
     if (!s) return '–';
     var p = s.split('-');
@@ -57,6 +58,7 @@
     set('v-ctlcum', pct(last(s.control.cum), 0));
     set('v-ctln', s.control.cum.length);
     set('r-mean', pct(t.mean, 2));
+    set('r-mean1', num(t.mean, 1));
     set('r-med', pct(t.median, 2));
     set('r-win', Math.round(t.win));
     set('r-n', j.counts.closed);
@@ -76,10 +78,10 @@
   function status(j) {
     var s = j.status, msg;
     if (s.long.tripped || s.surprise.tripped) {
-      msg = '<b>Thesis wrong.</b> One of the two long-window conditions below has tripped, so the rule takes no new trades.';
+      msg = '<b>Thesis wrong.</b> One of the two long-window conditions has tripped, so the rule takes no new trades.';
     } else if (s.short.tripped) {
-      msg = '<b>Paused.</b> The last 20 closed trades average ' + pct(s.short.value, 2) +
-        ', so new signals are recorded in the tracker but not traded until the average is back above zero.';
+      msg = '<b>Paused.</b> The last 20 closed trades average ' + pct(s.short.value, 2) + ', so a new signal is ' +
+        'recorded in the tracker but not traded until that average is back above zero. The two long-window checks hold.';
     } else {
       msg = '<b>Active.</b> The last 20 closed trades average ' + pct(s.short.value, 2) +
         ' and the two long-window checks hold, so new signals are taken.';
@@ -97,55 +99,74 @@
     $('status').innerHTML = 'Status with data through ' + day(j.through) + ': ' + msg;
   }
 
-  function base(extra) {
-    var l = {
-      font: { family: FONT, size: 12, color: '#333' },
-      paper_bgcolor: '#fff', plot_bgcolor: '#fff',
-      margin: { l: 58, r: 20, t: 36, b: 40 },
-      legend: { orientation: 'h', x: 0, y: 1.08, font: { size: 12 } },
-      hovermode: 'x unified'
-    };
-    for (var k in extra) l[k] = extra[k];
-    return l;
+  // shared chart styling: recessive 1px solid grid, no axis lines, sans text in the page's inks
+  function axis(extra) {
+    var a = { gridcolor: C.hair, gridwidth: 1, zeroline: false, showline: false, ticks: '', tickfont: { size: 12, color: C.muted } };
+    for (var k in extra) a[k] = extra[k];
+    return a;
   }
+  function endLabel(x, y, text, yref) {
+    return { x: x, y: y, xref: 'x', yref: yref || 'y', text: text, showarrow: false, xanchor: 'left', xshift: 8,
+      font: { family: SANS, size: 12.5, color: C.ink }, align: 'left' };
+  }
+  var CONFIG = { displayModeBar: false, responsive: true };
 
   function tracker(j) {
-    var s = j.tracker.signals, c = j.tracker.control, r = j.tracker.rolling;
+    var s = j.tracker.signals, c = j.tracker.control, r = j.tracker.rolling, hold = j.spec.hold;
     var traces = [
-      { x: s.dates, y: s.cum, text: s.name, name: 'Signals (moved more than the straddle)', mode: 'lines',
-        line: { color: GREEN, width: 2.2, shape: 'hv' }, hovertemplate: '%{text}: %{y:.1f}%<extra>signals</extra>' },
-      { x: c.dates, y: c.cum, name: 'Control (moved less)', mode: 'lines',
-        line: { color: GREY, width: 1.6, shape: 'hv' }, hovertemplate: '%{y:.1f}%<extra>control</extra>' },
-      { x: r.dates, y: r.avg, name: 'Average of last 20 closed trades', mode: 'lines', xaxis: 'x', yaxis: 'y2',
-        line: { color: BLUE, width: 1.8 }, hovertemplate: '%{y:.2f}%<extra>last 20</extra>' }
+      { x: c.dates, y: c.cum, mode: 'lines', line: { color: C.ctl, width: 2, shape: 'hv' },
+        hovertemplate: 'control, running sum %{y:.0f}%<extra></extra>' },
+      { x: s.dates, y: s.cum, text: s.name, mode: 'lines', line: { color: C.sig, width: 2, shape: 'hv' },
+        hovertemplate: '%{text} entered %{x|%d %b %Y}<br>signals, running sum %{y:.0f}%<extra></extra>' },
+      { x: r.dates, y: r.avg, mode: 'lines', xaxis: 'x', yaxis: 'y2', line: { color: C.sig, width: 1.5 },
+        hovertemplate: '%{x|%d %b %Y}: last 20 closed trades average %{y:.2f}%<extra></extra>' }
     ];
-    var lay = base({
-      hovermode: 'closest',
-      xaxis: { type: 'date', anchor: 'y2', gridcolor: '#eee', showline: true, linecolor: '#ccc' },
-      yaxis: { domain: [0.36, 1], title: { text: 'Running sum of trades (%)' }, gridcolor: '#eee', zerolinecolor: '#999' },
-      yaxis2: { domain: [0, 0.26], title: { text: 'Last 20 (%)' }, gridcolor: '#eee', zeroline: false },
-      shapes: [{ type: 'line', xref: 'paper', x0: 0, x1: 1, yref: 'y2', y0: 0, y1: 0, line: { color: RED, width: 1, dash: 'dot' } }],
-      annotations: [{ xref: 'paper', x: 1, yref: 'y2', y: 0, yshift: 8, xanchor: 'right', showarrow: false,
-        text: 'below zero: pause', font: { size: 11, color: RED } }]
-    });
-    Plotly.newPlot('chart', traces, lay, { displayModeBar: false, responsive: true });
-    set('chart-cap', 'Data through ' + day(j.through) + ' (rebuilt ' + j.generated_utc + '). Each point is one trade, added on ' +
-      'its entry date: the stock’s return minus SPY’s over 20 sessions, in the direction of the earnings move, after 20 bp ' +
-      'of costs. The returns are summed, not compounded. ' + j.counts.reports + ' reports since January 2022, of which ' +
-      j.counts.signals + ' (' + j.counts.surprise_rate + '%) moved more than the options priced.');
+    var lay = {
+      font: { family: SANS, size: 12, color: C.muted }, paper_bgcolor: '#fff', plot_bgcolor: '#fff',
+      margin: { l: 52, r: 96, t: 28, b: 34 }, showlegend: false, hovermode: 'closest',
+      hoverlabel: { bgcolor: '#fff', bordercolor: C.rule, font: { family: SANS, size: 12.5, color: C.ink } },
+      xaxis: axis({ type: 'date', anchor: 'y2', range: [s.dates[0] < c.dates[0] ? s.dates[0] : c.dates[0], j.through], showspikes: true, spikemode: 'across', spikethickness: 1, spikecolor: C.rule, spikedash: 'solid' }),
+      yaxis: axis({ domain: [0.36, 1], ticksuffix: '%' }),
+      yaxis2: axis({ domain: [0, 0.24], ticksuffix: '%' }),
+      shapes: [
+        { type: 'line', xref: 'paper', x0: 0, x1: 1, yref: 'y', y0: 0, y1: 0, line: { color: C.rule, width: 1 } },
+        { type: 'line', xref: 'paper', x0: 0, x1: 1, yref: 'y2', y0: 0, y1: 0, line: { color: C.ink, width: 1 } }
+      ],
+      annotations: [
+        endLabel(last(s.dates), last(s.cum), '<b>Signals</b><br>' + pct(last(s.cum), 0)),
+        endLabel(last(c.dates), last(c.cum), '<b>Control</b><br>' + pct(last(c.cum), 0)),
+        { xref: 'paper', x: 0, yref: 'paper', y: 1, yanchor: 'bottom', yshift: 6, showarrow: false, xanchor: 'left',
+          text: 'Running sum of trade returns', font: { family: SANS, size: 12.5, color: C.ink } },
+        { xref: 'paper', x: 0, yref: 'paper', y: 0.24, yanchor: 'bottom', yshift: 6, showarrow: false, xanchor: 'left',
+          text: 'Average of the last 20 closed trades (below zero: no new trades)', font: { family: SANS, size: 12.5, color: C.ink } }
+      ]
+    };
+    Plotly.newPlot('chart', traces, lay, CONFIG);
+    $('chart-cap').innerHTML = '<b>Figure 1.</b> The tracker, data through ' + esc(day(j.through)) + ' (rebuilt ' + esc(j.generated_utc) +
+      '). Each step is one trade, added on its entry date: the stock’s return minus SPY’s over ' + hold + ' sessions, in the direction ' +
+      'of the earnings move, after 20 bp of costs. Returns are summed, not compounded. ' + j.counts.reports + ' reports since ' +
+      'January 2022, of which ' + j.counts.signals + ' (' + j.counts.surprise_rate + '%) moved more than the options priced.';
   }
 
   function equity(j) {
     var e = j.backtest.equity;
     Plotly.newPlot('equity', [
-      { x: e.dates, y: e.strategy, name: 'The rule (with T-bill interest on cash)', mode: 'lines', line: { color: GREEN, width: 2.2 },
-        hovertemplate: '$%{y:.2f}<extra>rule</extra>' },
-      { x: e.dates, y: e.spy, name: 'SPY, bought and held', mode: 'lines', line: { color: BLUE, width: 1.8 },
-        hovertemplate: '$%{y:.2f}<extra>SPY</extra>' }
-    ], base({
-      xaxis: { type: 'date', gridcolor: '#eee', showline: true, linecolor: '#ccc' },
-      yaxis: { title: { text: 'Growth of $1' }, gridcolor: '#eee', tickprefix: '$' }
-    }), { displayModeBar: false, responsive: true });
+      { x: e.dates, y: e.spy, mode: 'lines', line: { color: C.spy, width: 2 }, hovertemplate: 'SPY $%{y:.2f}<extra></extra>' },
+      { x: e.dates, y: e.strategy, mode: 'lines', line: { color: C.sig, width: 2 }, hovertemplate: 'The rule $%{y:.2f}<extra></extra>' }
+    ], {
+      font: { family: SANS, size: 12, color: C.muted }, paper_bgcolor: '#fff', plot_bgcolor: '#fff',
+      margin: { l: 52, r: 96, t: 28, b: 34 }, showlegend: false, hovermode: 'x unified',
+      hoverlabel: { bgcolor: '#fff', bordercolor: C.rule, font: { family: SANS, size: 12.5, color: C.ink } },
+      xaxis: axis({ type: 'date', range: [e.dates[0], last(e.dates)], showspikes: true, spikemode: 'across', spikethickness: 1, spikecolor: C.rule, spikedash: 'solid' }),
+      yaxis: axis({ tickprefix: '$', tickformat: '.1f' }),
+      shapes: [{ type: 'line', xref: 'paper', x0: 0, x1: 1, yref: 'y', y0: 1, y1: 1, line: { color: C.rule, width: 1 } }],
+      annotations: [
+        endLabel(last(e.dates), last(e.strategy), '<b>The rule</b><br>$' + last(e.strategy).toFixed(2)),
+        endLabel(last(e.dates), last(e.spy), '<b>SPY</b><br>$' + last(e.spy).toFixed(2)),
+        { xref: 'paper', x: 0, yref: 'paper', y: 1, yanchor: 'bottom', yshift: 6, showarrow: false, xanchor: 'left',
+          text: 'Value of $1 invested on 3 Jan 2022', font: { family: SANS, size: 12.5, color: C.ink } }
+      ]
+    }, CONFIG);
   }
 
   function tables(j) {
