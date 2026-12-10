@@ -168,13 +168,13 @@
   },
   {
     "decided": "2026-12-09",
-    "for": "2026-12-10",
+    "for": "2026-12-11",
     "gear": "wheel",
     "close": 352.27,
     "sma": 308.29,
     "rv": 17.2,
     "rv_median": 23.4,
     "orders": [],
-    "why": "credit signal unavailable (FRED BAA10Y not read: The read operation timed out): no new put tonight"
+    "why": "stale: the last close is 2026-12-09, but 2026-12-11 follows 2026-12-10, which Sanji has not resolved yet. No new orders this run."
   }
 ]
