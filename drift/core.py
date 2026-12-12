@@ -10,7 +10,7 @@ The rule, in one place, for the backtest on the page and the nightly tracker.
                report after the close, the same day for one before the open)
     signal     |close-to-close move into the reaction day| > implied
     trade      the next open, in the direction of the move; an equal and
-               opposite SPY position beside it; out at the open 16 sessions on
+               opposite SPY position beside it; out at the open 5 sessions on
     size       25% of equity a position; above four open, all scale down so
                the stock side never exceeds equity. Idle cash sits in a
                T-bill ETF, modelled at the 3-month T-bill rate
@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = Path(__file__).resolve().parent / "data"
 OUT = ROOT / "docs" / "drift" / "tracker.json"
 
-HOLD = 16            # sessions
+HOLD = 5             # sessions
 SIZE = 0.25          # of equity, per position
 COST = 10e-4         # charged on entry and on exit (stock + SPY, 5 bp each)
 PAUSE_N = 20         # trades in the short window

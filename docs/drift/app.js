@@ -71,6 +71,8 @@
     set('r-dd', num(b.strategy.max_dd));
     set('r-spydd', num(b.spy.max_dd));
     set('r-alpha', Math.round(b.strategy.cagr - b.tbills.cagr) + '%');
+    set('r-sharpe', b.strategy.sharpe.toFixed(2));
+    set('r-spysharpe', b.spy.sharpe.toFixed(2));
     var y = Object.keys(j.universe).sort().pop();
     set('u-now', 'In ' + y + ': ' + j.universe[y].join(', ') + '.');
   }
@@ -109,6 +111,13 @@
     return { x: x, y: y, xref: 'x', yref: yref || 'y', text: text, showarrow: false, xanchor: 'left', xshift: 8,
       font: { family: SANS, size: 12.5, color: C.ink }, align: 'left' };
   }
+  // two end labels whose values sit close together get pushed apart vertically, so they never overlap
+  function apart(a, b, lo, hi, px) {
+    var gap = Math.abs(a.y - b.y) / (hi - lo) * px, need = 36;
+    if (gap >= need) return;
+    var top = a.y >= b.y ? a : b, bot = top === a ? b : a;
+    top.yshift = (need - gap) / 2; bot.yshift = -(need - gap) / 2;
+  }
   var CONFIG = { displayModeBar: false, responsive: true };
 
   function tracker(j) {
@@ -121,6 +130,10 @@
       { x: r.dates, y: r.avg, mode: 'lines', xaxis: 'x', yaxis: 'y2', line: { color: C.sig, width: 1.5 },
         hovertemplate: '%{x|%d %b %Y}: last 20 closed trades average %{y:.2f}%<extra></extra>' }
     ];
+    var sigLab = endLabel(last(s.dates), last(s.cum), '<b>Signals</b><br>' + pct(last(s.cum), 0)),
+        ctlLab = endLabel(last(c.dates), last(c.cum), '<b>Control</b><br>' + pct(last(c.cum), 0)),
+        all = s.cum.concat(c.cum);
+    apart(sigLab, ctlLab, Math.min.apply(null, all), Math.max.apply(null, all), (560 - 62) * 0.64);
     var lay = {
       font: { family: SANS, size: 12, color: C.muted }, paper_bgcolor: '#fff', plot_bgcolor: '#fff',
       margin: { l: 52, r: 96, t: 28, b: 34 }, showlegend: false, hovermode: 'closest',
@@ -133,8 +146,7 @@
         { type: 'line', xref: 'paper', x0: 0, x1: 1, yref: 'y2', y0: 0, y1: 0, line: { color: C.ink, width: 1 } }
       ],
       annotations: [
-        endLabel(last(s.dates), last(s.cum), '<b>Signals</b><br>' + pct(last(s.cum), 0)),
-        endLabel(last(c.dates), last(c.cum), '<b>Control</b><br>' + pct(last(c.cum), 0)),
+        sigLab, ctlLab,
         { xref: 'paper', x: 0, yref: 'paper', y: 1, yanchor: 'bottom', yshift: 6, showarrow: false, xanchor: 'left',
           text: 'Running sum of trade returns', font: { family: SANS, size: 12.5, color: C.ink } },
         { xref: 'paper', x: 0, yref: 'paper', y: 0.24, yanchor: 'bottom', yshift: 6, showarrow: false, xanchor: 'left',
@@ -149,7 +161,11 @@
   }
 
   function equity(j) {
-    var e = j.backtest.equity;
+    var e = j.backtest.equity,
+        ruleLab = endLabel(last(e.dates), last(e.strategy), '<b>The rule</b><br>$' + last(e.strategy).toFixed(2)),
+        spyLab = endLabel(last(e.dates), last(e.spy), '<b>SPY</b><br>$' + last(e.spy).toFixed(2)),
+        all = e.strategy.concat(e.spy);
+    apart(ruleLab, spyLab, Math.min.apply(null, all), Math.max.apply(null, all), 400 - 62);
     Plotly.newPlot('equity', [
       { x: e.dates, y: e.spy, mode: 'lines', line: { color: C.spy, width: 2 }, hovertemplate: 'SPY $%{y:.2f}<extra></extra>' },
       { x: e.dates, y: e.strategy, mode: 'lines', line: { color: C.sig, width: 2 }, hovertemplate: 'The rule $%{y:.2f}<extra></extra>' }
@@ -161,8 +177,7 @@
       yaxis: axis({ tickprefix: '$', tickformat: '.1f' }),
       shapes: [{ type: 'line', xref: 'paper', x0: 0, x1: 1, yref: 'y', y0: 1, y1: 1, line: { color: C.rule, width: 1 } }],
       annotations: [
-        endLabel(last(e.dates), last(e.strategy), '<b>The rule</b><br>$' + last(e.strategy).toFixed(2)),
-        endLabel(last(e.dates), last(e.spy), '<b>SPY</b><br>$' + last(e.spy).toFixed(2)),
+        ruleLab, spyLab,
         { xref: 'paper', x: 0, yref: 'paper', y: 1, yanchor: 'bottom', yshift: 6, showarrow: false, xanchor: 'left',
           text: 'Value of $1 invested on 3 Jan 2022', font: { family: SANS, size: 12.5, color: C.ink } }
       ]
