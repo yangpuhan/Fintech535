@@ -22,6 +22,47 @@ page rather than a new project.
 
 ---
 
+## Final project — Earnings Surprise Drift
+
+When one of the 20 largest S&P 500 companies moves more on its earnings
+report than its weekly at-the-money straddle priced, and the move goes against
+the stock's trend since its previous report (relative to SPY), take the move's
+side at the next open with an equal and opposite SPY position. Out at the open
+16 sessions later, or at the next open if the trade is losing at the close of
+its third session. 35% of equity a position, idle cash in T-bills, 20 bp a
+round trip. The full rule is in the docstring of `drift/core.py`.
+
+```
+drift/
+  core.py       the rule, the backtest and the wrong-if checks (shared by the page and the nightly job)
+  tracker.py    nightly update from LSEG  ->  drift/data/*, docs/drift/tracker.json
+  snapshot.py   cut the November 2026 research pull down to drift/data
+  robust.py     the robustness check behind one sentence on the page; not shown there
+  data/
+    universe.json   each year's top 20 by market cap on the first session
+    events.csv      every report: dates, implied move (straddle / spot), reaction-day move
+    bars.csv.gz     daily open and close, split-adjusted, for every name ever in the top 20, and SPY
+    rate.csv        3-month T-bill yield
+docs/index.html, docs/drift/app.js   the page, drawn from docs/drift/tracker.json
+```
+
+To reproduce every number on the page from a clone (Python 3.13, no LSEG needed):
+
+```bash
+pip install -r requirements.txt
+python -m drift.tracker --offline   # rebuilds docs/drift/tracker.json from drift/data
+python -m drift.robust              # hold 13-20, check 2-4, fixed trend windows 40-100
+python -m http.server -d docs       # then open http://localhost:8000
+```
+
+`python -m drift.tracker` without `--offline` is what the nightly Action runs.
+It needs LSEG: Workspace open locally, or the platform-session secrets in CI.
+The original November 2026 pull (about 400 reports, a few thousand requests)
+was cut to `drift/data` by `snapshot.py`. New reports are priced the same way
+by `tracker.py` each night.
+
+---
+
 ## Final — The Nightly Wheel
 
 An algorithm is a function from inputs to open orders. Every weeknight

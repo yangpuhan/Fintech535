@@ -71,7 +71,7 @@
   .scroll { overflow-x: auto; }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: 10px; }
 
-  code { font: 14.5px var(--mono); background: var(--tint); padding: 1px 5px; border-radius: 3px; }
+  code { font: 14.5px var(--mono); background: var(--tint); padding: 1px 5px; border-radius: 3px; white-space: nowrap; }
   pre { font: 13.5px/1.55 var(--mono); background: var(--tint); padding: 14px 16px; overflow-x: auto; border-radius: 4px; }
   ol.refs { font-size: 16px; padding-left: 1.4em; }
   footer { font: 14px/1.6 var(--sans); color: var(--muted); border-top: 1px solid var(--rule); padding-top: 14px; margin-top: 56px; }
@@ -248,7 +248,8 @@
     before the run-up to the next one. Trades that are losing after three days are closed then; about four in ten
     end that way.</li>
   <li>Holding for two and a half to four weeks, checking after two to four sessions, or measuring the trend over
-    the last 40 to 100 sessions instead of since the last report all give similar results.</li>
+    the last 40 to 80 sessions instead of since the last report all give similar results. Over 100 sessions the
+    result is weaker but still well ahead of SPY. <code>python -m drift.robust</code> prints the comparison.</li>
   <li>About <span id="v-peryear">14</span> trades a year, bunched in the four earnings seasons (late January to
     February, April to May, July to August, October to November). December is nearly empty: Oracle and Broadcom
     are the only top-20 companies that report.</li>
@@ -411,10 +412,12 @@
   snapshot.py  the November 2026 research pull, cut down
   core.py      the rule, the backtest, the wrong-if checks
   tracker.py   nightly update -> docs/drift/tracker.json
+  robust.py    other holds, checks and trend windows
   data/        universe, events, daily bars, T-bill yield
 
 python -m drift.tracker            # what the Action runs
-python -m drift.tracker --offline  # rebuild from drift/data</pre>
+python -m drift.tracker --offline  # rebuild from drift/data
+python -m drift.robust             # the robustness check</pre>
 </div><div>
 <h2>References</h2>
 <ol class="refs">
