@@ -34,6 +34,7 @@
   .row.sec { margin-top: 52px; }
   .row.sec h2 { margin-top: 0; }
   .row > div > :first-child { margin-top: 0; }
+  .row > div { min-width: 0; }
   ul.cols { columns: 2; column-gap: 48px; margin-top: 0; }
   ul.cols li { break-inside: avoid; margin-top: 0; margin-bottom: .7em; }
   table.compact th, table.compact td { padding: 6px 8px; white-space: nowrap; }
@@ -47,7 +48,6 @@
   h3 { font: 600 17px/1.4 var(--sans); margin-top: 30px; margin-bottom: 4px; }
   p { margin-top: 0; margin-bottom: 1em; }
   ul { padding-left: 1.2em; } li { margin: .35em 0; }
-  sup { font-size: .7em; line-height: 0; }
 
   .status { font: 15.5px/1.6 var(--sans); background: var(--tint); border-left: 3px solid var(--ink); padding: 12px 16px; margin-top: 22px; margin-bottom: 8px; }
   blockquote.thesis { font-size: 22px; line-height: 1.5; font-style: italic; border-left: 3px solid var(--sig); margin-top: 8px; margin-bottom: 26px; padding: 2px 0 2px 22px; }
@@ -73,7 +73,7 @@
 
   code { font: 14.5px var(--mono); background: var(--tint); padding: 1px 5px; border-radius: 3px; white-space: nowrap; }
   pre { font: 13.5px/1.55 var(--mono); background: var(--tint); padding: 14px 16px; overflow-x: auto; border-radius: 4px; }
-  ol.refs { font-size: 16px; padding-left: 1.4em; }
+  ol.steps { padding-left: 1.3em; } ol.steps li { margin: 0 0 1em; } ol.steps pre { margin: 8px 0 8px; }
   footer { font: 14px/1.6 var(--sans); color: var(--muted); border-top: 1px solid var(--rule); padding-top: 14px; margin-top: 56px; }
   footer a { color: var(--muted); }
 
@@ -114,7 +114,7 @@
   move breaks the stock's recent trend, the stock tends to keep going. This project trades that, hedged with SPY,
   and tracks it every night.</p>
 <p class="byline">FINTECH 535 final project, Fall 2026. Charts and tables are rebuilt from LSEG data every
-  weeknight; the text was last revised on 12 December 2026.</p>
+  weeknight; the text was last revised on 13 December 2026.</p>
 
 <div class="row"><div>
 <p>The idea is simple. Before a company reports earnings, the price of its options tells you how big a move the
@@ -149,7 +149,7 @@
 <p>Big surprises take time to be fully priced. Analysts revise their models over the following weeks, and each
   revision moves the price a little further. Funds that hold billions of dollars of a stock cannot rebuild or cut
   the position in one day without moving the price against themselves, so they spread the trade out. Drift after
-  earnings announcements is one of the oldest anomalies in the accounting literature<sup>1,2</sup>, where the
+  earnings announcements is one of the oldest anomalies in the accounting literature, where the
   surprise is measured from the earnings number itself. I measure it against what the options priced instead, and
   only in the largest and most closely watched companies.</p>
 </div><div>
@@ -157,7 +157,7 @@
   quarter is partly expected: traders have been positioning for it, and the reaction tends to be close to
   complete. A report that breaks the trend asks investors to give up a story they have been acting on for months.
   People update slowly when new evidence contradicts what they already believe, which behavioural finance calls
-  conservatism<sup>3</sup>, so these are the surprises I expect to keep drifting.</p>
+  conservatism, so these are the surprises I expect to keep drifting.</p>
 <p>The risk I think is mispriced is that continuation. On the reaction day the stock is priced as if the
   repricing were finished. I trade it with shares and hedge the market with SPY, so the position mostly carries
   the company's own news.</p>
@@ -397,36 +397,44 @@
 </div></div>
 
 <div class="row sec"><div>
-<h2>How it runs</h2>
-<p>Every weeknight at about 10 pm New York time (03:00 UTC, with a retry at 3 am) a GitHub Action
-  (<code>.github/workflows/nightly.yml</code>) logs in to LSEG with repository secrets and runs
-  <code>python -m drift.tracker</code>. It pulls the last week of daily bars for the top 20 and SPY, the 3-month
-  T-bill yield and the report dates. For each report whose reaction day has closed, it prices the straddle at the
-  previous close (two option quotes), adds a row to <code>drift/data/events.csv</code>, and rewrites
-  <code>docs/drift/tracker.json</code>, which is everything this page draws. A quiet night is about 40 LSEG
-  requests.</p>
+<h2>How to run it</h2>
+<p>Nothing has to be started by hand. Every weeknight at about 10 pm New York time (03:00 UTC, with a retry at
+  3 am) a GitHub Action (<code>.github/workflows/nightly.yml</code>) logs in to LSEG with repository secrets and
+  runs <code>python -m drift.tracker</code>. It pulls the last week of daily bars for the top 20 and SPY, the
+  3-month T-bill yield and the report dates. For each report whose reaction day has closed, it prices the straddle
+  at the previous close (two option quotes), adds a row to <code>drift/data/events.csv</code>, and rewrites
+  <code>docs/drift/tracker.json</code>, which is everything this page draws. The commit republishes the page. A
+  quiet night is about 40 LSEG requests. The first night after a year's first session picks that year's top 20.</p>
 <p>Data: LSEG for the S&amp;P 500 constituents and market caps, report dates and times, weekly option bid and ask
   quotes, daily bars and the T-bill yield; FRED for the Baa spread and the 10-year yield; CBOE for the VIX. The
-  history starts in January 2022 and every expected move comes from actual option quotes.</p>
+  history starts in January 2022 and every expected move comes from actual option quotes. The course server is
+  not involved: it supplies daily bars, and this strategy also needs option quotes and report dates.</p>
 <pre>drift/
-  snapshot.py  the November 2026 research pull, cut down
   core.py      the rule, the backtest, the wrong-if checks
   tracker.py   nightly update -> docs/drift/tracker.json
   robust.py    other holds, checks and trend windows
-  data/        universe, events, daily bars, T-bill yield
-
-python -m drift.tracker            # what the Action runs
-python -m drift.tracker --offline  # rebuild from drift/data
-python -m drift.robust             # the robustness check</pre>
+  snapshot.py  the November 2026 research pull, cut down
+  data/        universe, events, daily bars, T-bill yield</pre>
 </div><div>
-<h2>References</h2>
-<ol class="refs">
-  <li>Ball, R. and Brown, P. (1968). An empirical evaluation of accounting income numbers. <i>Journal of Accounting
-    Research</i> 6(2), 159–178.</li>
-  <li>Bernard, V. L. and Thomas, J. K. (1989). Post-earnings-announcement drift: delayed price response or risk
-    premium? <i>Journal of Accounting Research</i> 27, 1–36.</li>
-  <li>Barberis, N., Shleifer, A. and Vishny, R. (1998). A model of investor sentiment. <i>Journal of Financial
-    Economics</i> 49(3), 307–343.</li>
+<h3>Running it yourself</h3>
+<ol class="steps">
+  <li><b>Rebuild this page from the repository.</b> This needs Python 3.13 and no LSEG account:
+<pre>git clone https://github.com/yangpuhan/Fintech535.git
+cd Fintech535
+pip install -r requirements.txt
+python -m drift.tracker --offline
+python -m http.server -d docs</pre>
+    Then open <code>localhost:8000</code>. The offline run rebuilds <code>docs/drift/tracker.json</code> from
+    <code>drift/data</code>, and the tables and charts come out the same as here.</li>
+  <li><b>Try other settings.</b> <code>python -m drift.robust</code> prints the results for other holding
+    periods, checks and trend windows.</li>
+  <li><b>Bring the data up to date.</b> With LSEG Workspace open and signed in, <code>python -m drift.tracker</code>
+    fills in every session since the last one on file and prices any new reports.</li>
+  <li><b>Keep it running from your own copy.</b> Fork the repository and add three secrets under Settings →
+    Secrets and variables → Actions: <code>LSEG_APP_KEY</code>, <code>LSEG_USERNAME</code> and
+    <code>LSEG_PASSWORD</code>. Then enable the workflows on the Actions tab, and publish Pages from
+    <code>main</code>, folder <code>/docs</code>. LSEG allows one sign-in per account at a time, so a run fails while
+    Workspace is open on the same account; the 3 am retry is there for that.</li>
 </ol>
 </div></div>
 
