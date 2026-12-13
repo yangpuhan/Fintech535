@@ -15,25 +15,35 @@
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: #fff; color: var(--ink); font: 18px/1.65 var(--serif); -webkit-font-smoothing: antialiased; }
+  body { margin: 0; background: #fff; color: var(--ink); font: 17px/1.6 var(--serif); -webkit-font-smoothing: antialiased; }
   a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 2px; }
 
   .site { border-bottom: 1px solid var(--rule); font: 14px/1.5 var(--sans); }
-  .site .in { max-width: 1000px; margin: 0 auto; padding: 12px 24px; display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline; }
+  .site .in { max-width: 1180px; margin: 0 auto; padding: 12px 32px; display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline; }
   .site b { font-weight: 600; margin-right: 6px; }
   .site a { color: var(--muted); text-decoration: none; }
   .site a:hover { color: var(--ink); }
   .site .here { color: var(--ink); }
 
-  article { max-width: 1000px; margin: 0 auto; padding: 0 24px 72px; }
-  article > * { max-width: 680px; margin-left: auto; margin-right: auto; }
-  article > .wide { max-width: 1000px; }
+  article { max-width: 1180px; margin: 0 auto; padding: 0 32px 64px; }
+  .dek { max-width: 860px; }
+  blockquote.thesis { max-width: 920px; }
+  /* two-column report layout: prose beside prose, or a table beside the text about it */
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; align-items: start; }
+  .row.r75 { grid-template-columns: 7fr 5fr; }
+  .row.sec { margin-top: 52px; }
+  .row.sec h2 { margin-top: 0; }
+  .row > div > :first-child { margin-top: 0; }
+  ul.cols { columns: 2; column-gap: 48px; margin-top: 0; }
+  ul.cols li { break-inside: avoid; margin-top: 0; margin-bottom: .7em; }
+  table.compact th, table.compact td { padding: 6px 8px; white-space: nowrap; }
+  table.rules.steps td:first-child { white-space: normal; width: 24%; }
 
-  h1 { font: 700 44px/1.12 var(--serif); letter-spacing: -.01em; margin-top: 56px; margin-bottom: 14px; }
+  h1 { font: 700 44px/1.12 var(--serif); letter-spacing: -.01em; margin-top: 44px; margin-bottom: 12px; }
   .dek { font-size: 21px; line-height: 1.5; color: var(--muted); margin-top: 0; }
   .byline { font: 14px/1.6 var(--sans); color: var(--muted); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
-            padding: 10px 0; margin-top: 26px; margin-bottom: 34px; }
-  h2 { font: 650 25px/1.3 var(--sans); margin-top: 60px; margin-bottom: 12px; letter-spacing: -.005em; }
+            padding: 10px 0; margin-top: 22px; margin-bottom: 28px; }
+  h2 { font: 650 25px/1.3 var(--sans); margin-top: 52px; margin-bottom: 12px; letter-spacing: -.005em; }
   h3 { font: 600 17px/1.4 var(--sans); margin-top: 30px; margin-bottom: 4px; }
   p { margin-top: 0; margin-bottom: 1em; }
   ul { padding-left: 1.2em; } li { margin: .35em 0; }
@@ -42,7 +52,7 @@
   .status { font: 15.5px/1.6 var(--sans); background: var(--tint); border-left: 3px solid var(--ink); padding: 12px 16px; margin-top: 22px; margin-bottom: 8px; }
   blockquote.thesis { font-size: 22px; line-height: 1.5; font-style: italic; border-left: 3px solid var(--sig); margin-top: 8px; margin-bottom: 26px; padding: 2px 0 2px 22px; }
 
-  figure { margin-top: 30px; margin-bottom: 30px; }
+  figure { margin-top: 26px; margin-bottom: 26px; }
   figure .plot { width: 100%; }
   figcaption, .tcap { font: 14px/1.55 var(--sans); color: var(--muted); margin-top: 10px; }
   figcaption b, .tcap b { color: var(--ink); font-weight: 600; }
@@ -67,8 +77,13 @@
   footer { font: 14px/1.6 var(--sans); color: var(--muted); border-top: 1px solid var(--rule); padding-top: 14px; margin-top: 56px; }
   footer a { color: var(--muted); }
 
+  @media (max-width: 900px) {
+    .row, .row.r75 { grid-template-columns: 1fr; }
+    .row > div + div { margin-top: 1em; }
+    ul.cols { columns: 1; }
+  }
   @media (max-width: 760px) {
-    body { font-size: 17px; }
+    body { font-size: 16.5px; }
     h1 { font-size: 34px; margin-top: 36px; } .dek { font-size: 19px; } h2 { font-size: 22px; }
     blockquote.thesis { font-size: 19px; }
     .pair { grid-template-columns: 1fr; gap: 8px; }
@@ -101,11 +116,13 @@
 <p class="byline">FINTECH 535 final project, Fall 2026. Charts and tables are rebuilt from LSEG data every
   weeknight; the text was last revised on 12 December 2026.</p>
 
+<div class="row"><div>
 <p>The idea is simple. Before a company reports earnings, the price of its options tells you how big a move the
   market expects. When one of the twenty largest U.S. stocks moves more than that on the report, and the move goes
   against the way the stock had been trading since its previous report, I buy it (or short it, if the move was
   down), hedge it with the same dollar amount of SPY, and hold for 16 trading days, a little over three weeks. If
   the trade is losing after its first three days, I close it early.</p>
+</div><div>
 <p>From January 2022 the rule took <span id="v-signals">70</span> trades, about 14 a year. The average one made
   <span id="v-mean">+2.49%</span> after the hedge and costs. The same trade after surprises that went with the
   stock's trend made <span id="v-wt">+0.07%</span>, and after reports that stayed inside the expected move it lost
@@ -113,6 +130,7 @@
   <span id="v-spy">8.2%</span> for SPY, with half of SPY's volatility, about a third of its worst drawdown and almost
   no market exposure. Its weak spots are that a minority of trades makes most of the money and that 2022 and 2026
   were roughly flat.</p>
+</div></div>
 
 <p class="status" id="status">Loading tonight's status…</p>
 
@@ -122,6 +140,7 @@
   have under-reacted, and the stock keeps drifting in the same direction, relative to the market, for the next few
   weeks.</blockquote>
 
+<div class="row"><div>
 <p>The at-the-money straddle (a call plus a put at the strike closest to the share price) is what it costs to
   bet on a move in either direction, so the straddle price divided by the share price is the market's own
   estimate of the move, for that stock and that quarter. Using each stock's own estimate matters because a 5%
@@ -133,6 +152,7 @@
   earnings announcements is one of the oldest anomalies in the accounting literature<sup>1,2</sup>, where the
   surprise is measured from the earnings number itself. I measure it against what the options priced instead, and
   only in the largest and most closely watched companies.</p>
+</div><div>
 <p>The trend tells me which surprises are under-priced. A report that confirms what the stock has been doing all
   quarter is partly expected: traders have been positioning for it, and the reaction tends to be close to
   complete. A report that breaks the trend asks investors to give up a story they have been acting on for months.
@@ -141,8 +161,10 @@
 <p>The risk I think is mispriced is that continuation. On the reaction day the stock is priced as if the
   repricing were finished. I trade it with shares and hedge the market with SPY, so the position mostly carries
   the company's own news.</p>
+</div></div>
 
 <h2>The strategy</h2>
+<div class="row r75"><div>
 <p class="tcap"><b>Table 1.</b> The rule. The nightly tracker and the backtest use the same code
   (<code>drift/core.py</code>).</p>
 <div class="scroll"><table class="rules">
@@ -170,6 +192,7 @@
   <tr><td>Costs</td><td>5 bp per side on the stock and on SPY, so 20 bp per round trip.</td></tr>
 </table></div>
 
+</div><div>
 <h3>Why these settings</h3>
 <p>The top 20 all have liquid weekly options, so the straddle price on the night before a report is a clean
   number, and the stocks are cheap to trade and easy to short. It is also the hardest place for the thesis to
@@ -182,13 +205,15 @@
   on would mean carrying the risk without the reason for it. Trades come about 14 a year and rarely overlap: on a
   typical day at most one is open, and five is the most there have ever been. At 35% one position is large enough
   to matter, and when three or more overlap each one shrinks instead of adding leverage.</p>
+</div></div>
 
 <h2>Placing a trade</h2>
+<div class="row r75"><div>
 <p>All times are New York time. Most top-20 companies report either before the open, between about 6:00 and 8:00
   am, or right after the close, between 4:00 and 4:30 pm. Either way the rule waits for one full session of trading
   on the news before it does anything.</p>
 <p class="tcap"><b>Table 2.</b> A trade, step by step.</p>
-<div class="scroll"><table class="rules">
+<div class="scroll"><table class="rules steps">
   <tr><th>When</th><th>Time</th><th>What happens</th></tr>
   <tr><td>Last session before the report</td><td>4:00 pm close</td><td>The expected move is fixed from the closing
     quotes of the at-the-money call and put, and the trend is measured up to this close.</td></tr>
@@ -202,7 +227,8 @@
   <tr><td>16 sessions after entry</td><td>9:30 am open</td><td>Otherwise both legs are closed at the open, a little
     over three weeks after entry.</td></tr>
 </table></div>
-<p style="margin-top:1em">I trade in the opening auction rather than during the day because it is the first price
+</div><div>
+<p>I trade in the opening auction rather than during the day because it is the first price
   available once the signal is known, it is where the backtest's prices come from, and for these stocks it is deep
   enough to take the order. The SPY leg is sized once at entry and not rebalanced, and the shorts are in
   easy-to-borrow names.</p>
@@ -213,9 +239,10 @@
   11.3% after the hedge and costs. Amazon reported on Thursday 30 July after the close and rose 15.3% on Friday
   against ±9.2% priced, after trailing SPY by 14% since its April report. I bought at Monday's open. By Wednesday's
   close the trade was down 4.8%, so it closed at Thursday's open, 4.9% down.</p>
+</div></div>
 
 <h2>Time horizon</h2>
-<ul>
+<ul class="cols">
   <li>Each trade lasts at most 16 trading days, a little over three weeks. Most of the estimate revisions and the
     repositioning by large holders happen in the first few weeks after a report, and the trade is closed long
     before the run-up to the next one. Trades that are losing after three days are closed then; about four in ten
@@ -231,29 +258,36 @@
 </ul>
 
 <h2>Tracker</h2>
+<div class="row"><div>
 <p>For every report by a company in that year's top 20, the tracker compares the expected move with the actual
   reaction and checks the trend. Every signal gets the hedged trade, and the green line in Figure 1 adds up those
   trade returns in the order the trades were entered. The two grey lines take the same trade after the other
   reports: the solid one after surprises that went with the trend, the dotted one after reactions inside the
   expected move. If the thesis is right, the green line should rise and the grey ones should not. The lower panel
   is the average of the last ten closed trades, which is the pause condition in the wrong-if section.</p>
-
-<figure class="wide">
-  <div id="chart" class="plot" style="height:560px"></div>
-  <figcaption id="chart-cap"><b>Figure 1.</b></figcaption>
-</figure>
-
+</div><div>
 <p>The signals end at <span id="v-sigcum">+174%</span> over <span id="v-sign">70</span> trades. Surprises that went
   with the trend end at <span id="v-wtcum">+5%</span> over <span id="v-wtn">74</span>, and reactions inside the
   expected move at <span id="v-nscum">−61%</span> over <span id="v-nsn">255</span>. That covers both parts of the
   thesis. The move has to be bigger than the options expected, and among those surprises the drift is in the ones
   that break the trend; the ones that confirm it go nowhere. The green line ended 2022 a little below zero, climbed
   through 2023, 2024 and 2025, and has been flat in 2026.</p>
+</div></div>
 
+<figure>
+  <div id="chart" class="plot" style="height:560px"></div>
+  <figcaption id="chart-cap"><b>Figure 1.</b></figcaption>
+</figure>
+
+
+
+<div class="row"><div>
 <p class="tcap"><b>Table 3.</b> Latest reports by top-20 companies.</p>
-<div class="scroll"><table id="t-reports"></table></div>
-<p class="tcap" style="margin-top:28px"><b>Table 4.</b> Most recent trades.</p>
-<div class="scroll"><table id="t-trades"></table></div>
+<div class="scroll"><table id="t-reports" class="compact"></table></div>
+</div><div>
+<p class="tcap"><b>Table 4.</b> Most recent trades.</p>
+<div class="scroll"><table id="t-trades" class="compact"></table></div>
+</div></div>
 <p class="tcap" style="margin-top:10px">“Priced” is the straddle as a percentage of the share price; “moved” is the
   reaction-day move; “trend” is the stock against SPY since its previous report. “Day 4” means the trade was losing
   after three sessions and closed at the next open; “full” means it ran the 16 sessions. Returns are net of SPY and
@@ -261,14 +295,14 @@
 
 <h2>Results, alpha and costs</h2>
 <p class="tcap"><b>Table 5.</b> The rule against SPY and T-bills. <span id="bt-cap"></span></p>
-<div class="wide scroll"><table id="t-bt"></table></div>
+<div class="scroll"><table id="t-bt"></table></div>
 
-<figure class="wide">
+<div class="row" style="margin-top:26px"><div>
+<figure style="margin:0 0 1.2em">
   <div id="equity" class="plot" style="height:400px"></div>
   <figcaption><b>Figure 2.</b> Growth of $1, daily. The rule includes T-bill interest on idle cash; SPY is price
     only.</figcaption>
 </figure>
-
 <p>The average trade made <span id="r-mean">+2.49%</span> after the SPY hedge and costs. The median is
   <span id="r-med">−0.47%</span> and <span id="r-win">44</span>% of trades made money, because the early exit turns
   many trades into small losses: the <span id="r-stopn">29</span> trades closed after three days lost
@@ -276,6 +310,7 @@
   made <span id="r-fullmean">6.0%</span>. The worst single trade lost 7.3%. Shorts did better than longs
   (<span id="r-short">+3.17%</span> against <span id="r-long">+1.87%</span>). Over <span id="r-n">70</span> closed
   trades the t-statistic of the mean is about <span id="r-t">2.4</span>.</p>
+</div><div>
 <p>At 35% of equity per position the rule returned <span id="r-cagr">16.5%</span> a year, against
   <span id="r-spy">8.2%</span> for SPY and <span id="r-bill">4.2%</span> for T-bills, with <span id="r-vol">9%</span>
   volatility (SPY <span id="r-spyvol">18%</span>) and a worst drawdown of <span id="r-dd">−7.7%</span> (SPY
@@ -290,14 +325,17 @@
   shorts are not charged; these are easy-to-borrow names, and three weeks of borrow comes to a few basis points.
   Putting it together, the alpha left after costs is roughly <span id="r-mean1">2.5%</span> per trade, or about
   <span id="r-alpha">12%</span> a year over cash at this sizing, with a wide error band around both numbers.</p>
+</div></div>
 
 <h2>Wrong-if conditions</h2>
 <p>Four numbers, recomputed every night from the tracker. The first only pauses new trades. The third would make
   me drop the trend condition and go back to trading every surprise. The second or the fourth would make me drop
   the thesis.</p>
+<div class="row r75"><div>
 <p class="tcap"><b>Table 6.</b> The conditions and where they stand tonight.</p>
 <div class="scroll"><table id="t-conds"></table></div>
-<p style="margin-top:1em">The first is the fast check: a run of losing trades is the first sign the market has
+</div><div>
+<p>The first is the fast check: a run of losing trades is the first sign the market has
   stopped rewarding the drift. Ten trades is about three earnings seasons. The second covers about eight seasons,
   long enough that one bad season cannot decide it. The third tests the new part of the thesis directly: if the
   trend stops separating good surprises from bad ones, it is just filtering out trades. The fourth tests the
@@ -306,7 +344,9 @@
 <p>The pause has been on four times: for two weeks in August 2022, from November 2022 to February 2023, for a week
   around the start of August 2024, and from March to August 2026. It has been off since 27 August 2026. The backtest above ignores
   the pause and takes every signal; from here on, it decides whether new trades are taken.</p>
+</div></div>
 
+<div class="row sec"><div>
 <h2>Macro environment</h2>
 <p class="tcap">As of 11 December 2026.</p>
 <p>The thesis needs company news to be what moves individual stocks. From 2023 to 2025 it largely was, and the
@@ -328,7 +368,7 @@
   1.55 percentage points on 8 December (FRED), a little under its 200-day average of 1.60. A fast widening would
   point to a 2022-type market, where macro drives everything. Going by 2022, I would expect a flat year and more
   time with the pause on, not large losses.</p>
-
+</div><div>
 <h2>Limitations</h2>
 <ul>
   <li>The trend condition and the early exit were found in the same five years of data that the results above
@@ -345,7 +385,6 @@
     it, and running the drift with options instead of shares. None of them held up. The options version of the
     drift did worse than shares, which makes sense: over three weeks a bought option loses a lot to time decay.</li>
 </ul>
-
 <h2>Conclusion</h2>
 <p>I think the effect is real, and larger than I expected in stocks this closely watched. The two control groups
   are the strongest evidence: the identical trade after reactions inside the expected move loses money, and after
@@ -354,7 +393,9 @@
   number of trades, the dependence on a handful of large winners, and two flat years out of five. With real money I
   would run it as one piece of a larger portfolio, a return stream that does not move with the market, and let the
   pause rule decide when to sit out.</p>
+</div></div>
 
+<div class="row sec"><div>
 <h2>How it runs</h2>
 <p>Every weeknight at about 10 pm New York time (03:00 UTC, with a retry at 3 am) a GitHub Action
   (<code>.github/workflows/nightly.yml</code>) logs in to LSEG with repository secrets and runs
@@ -367,14 +408,14 @@
   quotes, daily bars and the T-bill yield; FRED for the Baa spread and the 10-year yield; CBOE for the VIX. The
   history starts in January 2022 and every expected move comes from actual option quotes.</p>
 <pre>drift/
-  snapshot.py   cuts the November 2026 research pull down to drift/data/
-  core.py       the rule: surprise, trend, trades, portfolio, statistics, wrong-if checks
-  tracker.py    nightly update from LSEG  ->  docs/drift/tracker.json
-  data/         universe.json, events.csv, bars.csv.gz, rate.csv
+  snapshot.py  the November 2026 research pull, cut down
+  core.py      the rule, the backtest, the wrong-if checks
+  tracker.py   nightly update -> docs/drift/tracker.json
+  data/        universe, events, daily bars, T-bill yield
 
-python -m drift.tracker             # what the Action runs
-python -m drift.tracker --offline   # rebuild tracker.json from drift/data only</pre>
-
+python -m drift.tracker            # what the Action runs
+python -m drift.tracker --offline  # rebuild from drift/data</pre>
+</div><div>
 <h2>References</h2>
 <ol class="refs">
   <li>Ball, R. and Brown, P. (1968). An empirical evaluation of accounting income numbers. <i>Journal of Accounting
@@ -384,6 +425,7 @@ python -m drift.tracker --offline   # rebuild tracker.json from drift/data only<
   <li>Barberis, N., Shleifer, A. and Vishny, R. (1998). A model of investor sentiment. <i>Journal of Financial
     Economics</i> 49(3), 307–343.</li>
 </ol>
+</div></div>
 
 <footer>
   <a href="final/">Final Cycle · The Nightly Wheel</a> ·
