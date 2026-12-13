@@ -5,7 +5,8 @@ Nightly: bring the thesis tracker up to the last session.
     python -m drift.tracker --offline  # rebuild docs/drift/tracker.json from drift/data only
 
 Each run asks LSEG for (a) the last week of daily bars for this year's top 20,
-any name with an open trade, and SPY; (b) the 3-month T-bill yield; (c) the
+any name with an open trade, and SPY (about half a year for a company new to the
+list, so its trend can be measured); (b) the 3-month T-bill yield; (c) the
 report dates of this year's top 20. For a report whose reaction day has
 closed and is not yet in drift/data/events.csv, it prices the at-the-money
 call and put on the first weekly after the reaction day at the last close
@@ -103,7 +104,7 @@ def update(ld) -> str:
     ric_of = {core.tick(r): r for y in sorted(u["top20"]) for r in u["top20"][y]}
     ric_of["SPY"] = "SPY"
     O, Cl = core.panel(bars, "open"), core.panel(bars, "close")
-    open_names = [t["name"] for t in core.trades(ev, O, Cl, True) if not t["closed"]]
+    open_names = [t["name"] for t in core.trades(ev, O, Cl) if not t["closed"]]
     names = sorted(set(core.tick(r) for r in u["top20"][year]) | set(open_names) | {"SPY"})
     last = pd.Timestamp(bars["date"].max())
 
@@ -124,6 +125,14 @@ def update(ld) -> str:
             bars = bars[bars["name"] != n]
         x = x.assign(name=n).rename_axis("date").reset_index()
         new.append(x)
+    # a company new to the list needs a quarter of history before its first report, for the trend
+    fresh = [n for n in names if n not in Cl.columns]
+    if fresh:
+        hh = _hist(ld, [ric_of[n] for n in fresh], ["OPEN_PRC", "TRDPRC_1"], (last - pd.Timedelta(days=130)).date(), today)
+        for n in fresh:
+            if ric_of[n] in hh.columns.get_level_values(0):
+                x = hh[ric_of[n]].rename(columns={"OPEN_PRC": "open", "TRDPRC_1": "close"}).dropna()
+                new.append(x.assign(name=n).rename_axis("date").reset_index())
     if new:
         add = pd.concat(new)
         key = set(zip(add["name"], add["date"]))

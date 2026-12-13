@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Earnings Surprise Drift</title>
-<meta name="description" content="FINTECH 535 final project. When one of the 20 largest U.S. companies moves more on earnings than its options priced, the stock tends to keep drifting the same way over the following week. Thesis, rules, a nightly tracker, results, wrong-if conditions and macro.">
+<meta name="description" content="FINTECH 535 final project. When one of the 20 largest U.S. companies moves more on earnings than its options priced, and the move breaks the stock's trend since its last report, the stock tends to keep drifting the same way for the next few weeks. Thesis, rules, trade timing, a nightly tracker, results, wrong-if conditions and macro.">
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
 <style>
   :root {
@@ -57,6 +57,7 @@
   tr.hl td { background: #eff7f0; }
   .pos { color: #0a7a1f; } .neg { color: #c0362c; }
   table.rules td:first-child { font-weight: 600; white-space: nowrap; padding-right: 22px; }
+  table.rules td:nth-child(2):not(:last-child) { white-space: nowrap; padding-right: 18px; }
   .scroll { overflow-x: auto; }
   .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: 10px; }
 
@@ -71,6 +72,7 @@
     h1 { font-size: 34px; margin-top: 36px; } .dek { font-size: 19px; } h2 { font-size: 22px; }
     blockquote.thesis { font-size: 19px; }
     .pair { grid-template-columns: 1fr; gap: 8px; }
+    table.rules td:first-child, table.rules td:nth-child(2):not(:last-child) { white-space: normal; padding-right: 10px; }
     article { padding: 0 16px 56px; } .site .in { padding: 10px 16px; }
   }
 </style>
@@ -93,43 +95,49 @@
 <article>
 
 <h1>Earnings Surprise Drift</h1>
-<p class="dek">When one of the largest U.S. companies moves more on earnings than its options expected, the
-  stock tends to keep going. This project trades that, hedged with SPY, and tracks it every night.</p>
+<p class="dek">When one of the largest U.S. companies moves more on earnings than its options expected, and the
+  move breaks the stock's recent trend, the stock tends to keep going. This project trades that, hedged with SPY,
+  and tracks it every night.</p>
 <p class="byline">FINTECH 535 final project, Fall 2026. Charts and tables are rebuilt from LSEG data every
   weeknight; the text was last revised on 12 December 2026.</p>
 
-<p>The idea is simple. Before a company reports earnings, the price of its options tells you how big a move
-  the market expects. When one of the twenty largest U.S. stocks moves more than that on the report, I buy it
-  (or short it, if the move was down), hedge it with the same dollar amount of SPY, and hold for five trading
-  days, one week.</p>
-<p>From January 2022 the rule took <span id="v-signals">144</span> trades. The average one made
-  <span id="v-mean">+0.48%</span> after the hedge and costs, while the same trade after ordinary-sized reactions
-  lost <span id="v-ctl">0.18%</span>. The average trade was positive in every one of the five years, and longs and
-  shorts did about equally well. As a portfolio that is about <span id="v-cagr">7.8%</span> a year, a little below
-  the <span id="v-spy">8.2%</span> SPY returned, but with no market exposure, well under half of SPY's volatility
-  and no losing year, including 2022, when SPY fell 20%. The edge per trade is small, so I read it as a modest
-  but steady effect.</p>
+<p>The idea is simple. Before a company reports earnings, the price of its options tells you how big a move the
+  market expects. When one of the twenty largest U.S. stocks moves more than that on the report, and the move goes
+  against the way the stock had been trading since its previous report, I buy it (or short it, if the move was
+  down), hedge it with the same dollar amount of SPY, and hold for 16 trading days, a little over three weeks. If
+  the trade is losing after its first three days, I close it early.</p>
+<p>From January 2022 the rule took <span id="v-signals">70</span> trades, about 14 a year. The average one made
+  <span id="v-mean">+2.49%</span> after the hedge and costs. The same trade after surprises that went with the
+  stock's trend made <span id="v-wt">+0.07%</span>, and after reports that stayed inside the expected move it lost
+  <span id="v-ns">0.26%</span>. As a portfolio the rule returned about <span id="v-cagr">16.5%</span> a year against
+  <span id="v-spy">8.2%</span> for SPY, with half of SPY's volatility, about a third of its worst drawdown and almost
+  no market exposure. Its weak spots are that a minority of trades makes most of the money and that 2022 and 2026
+  were roughly flat.</p>
 
 <p class="status" id="status">Loading tonight's status…</p>
 
 <h2>Thesis</h2>
-<blockquote class="thesis">When one of the twenty largest U.S. companies moves more on its earnings than its
-  own options had priced, investors have under-reacted, and the stock keeps drifting in the same direction,
-  relative to the market, over the following week.</blockquote>
+<blockquote class="thesis">When one of the twenty largest U.S. companies moves more on its earnings than its own
+  options had priced, and the move contradicts how the stock had been trading since its previous report, investors
+  have under-reacted, and the stock keeps drifting in the same direction, relative to the market, for the next few
+  weeks.</blockquote>
 
 <p>The at-the-money straddle (a call plus a put at the strike closest to the share price) is what it costs to
   bet on a move in either direction, so the straddle price divided by the share price is the market's own
   estimate of the move, for that stock and that quarter. Using each stock's own estimate matters because a 5%
   move is large for Mastercard and ordinary for Tesla. A reaction bigger than the straddle means the report
   contained something the market did not expect.</p>
-<p>Big surprises take time to be fully priced. Analysts revise their models in the days after the report, and
-  each revision moves the price a little further. Funds that hold billions of dollars of a stock cannot rebuild
-  or cut the position in one day without moving the price against themselves, so they spread the trade over
-  several sessions. Many investors also anchor on where the stock used to trade. Drift after earnings announcements is one of the
-  oldest anomalies in the accounting literature<sup>1,2</sup>, where the surprise is measured from the earnings
-  number itself. I measure it against what the options priced instead, and only in the largest and most closely
-  watched companies. There I expect the delay to be short, days rather than months, so the trade is short
-  too.</p>
+<p>Big surprises take time to be fully priced. Analysts revise their models over the following weeks, and each
+  revision moves the price a little further. Funds that hold billions of dollars of a stock cannot rebuild or cut
+  the position in one day without moving the price against themselves, so they spread the trade out. Drift after
+  earnings announcements is one of the oldest anomalies in the accounting literature<sup>1,2</sup>, where the
+  surprise is measured from the earnings number itself. I measure it against what the options priced instead, and
+  only in the largest and most closely watched companies.</p>
+<p>The trend tells me which surprises are under-priced. A report that confirms what the stock has been doing all
+  quarter is partly expected: traders have been positioning for it, and the reaction tends to be close to
+  complete. A report that breaks the trend asks investors to give up a story they have been acting on for months.
+  People update slowly when new evidence contradicts what they already believe, which behavioural finance calls
+  conservatism<sup>3</sup>, so these are the surprises I expect to keep drifting.</p>
 <p>The risk I think is mispriced is that continuation. On the reaction day the stock is priced as if the
   repricing were finished. I trade it with shares and hedge the market with SPY, so the position mostly carries
   the company's own news.</p>
@@ -145,12 +153,18 @@
     the share price, on the first weekly expiry after the reaction day, divided by the share price.</td></tr>
   <tr><td>Reaction day</td><td>The first session that trades on the news: the next day for a report after the
     close, the same day for one before the open.</td></tr>
-  <tr><td>Signal</td><td>The close-to-close move into the reaction day is larger than the expected move.</td></tr>
+  <tr><td>Surprise</td><td>The close-to-close move into the reaction day is larger than the expected move.</td></tr>
+  <tr><td>Trend</td><td>The stock's return minus SPY's, from the close of its previous reaction day to the last
+    close before this report. If no earlier report is on file, the last 60 sessions.</td></tr>
+  <tr><td>Signal</td><td>A surprise whose move goes the opposite way to the trend: up after a stretch of lagging
+    SPY, or down after a stretch of beating it.</td></tr>
   <tr><td>Entry</td><td>The next open. Buy after a move up, short after a move down, with an equal and opposite
     position in SPY.</td></tr>
-  <tr><td>Exit</td><td>Both legs at the open five trading days after entry, one week later.</td></tr>
-  <tr><td>Size</td><td>25% of equity per position. With more than four open, every position is scaled down so
-    the stock side never exceeds equity.</td></tr>
+  <tr><td>Early exit</td><td>If the position is losing at the close of its third session, both legs close at the
+    next open.</td></tr>
+  <tr><td>Exit</td><td>Otherwise both legs close at the open 16 sessions after entry.</td></tr>
+  <tr><td>Size</td><td>35% of equity per position. With three or more open, every position is scaled down so the
+    stock side never exceeds equity.</td></tr>
   <tr><td>Cash</td><td>Anything not in a position sits in a T-bill ETF (modelled at the 3-month T-bill
     yield).</td></tr>
   <tr><td>Costs</td><td>5 bp per side on the stock and on SPY, so 20 bp per round trip.</td></tr>
@@ -160,65 +174,93 @@
 <p>The top 20 all have liquid weekly options, so the straddle price on the night before a report is a clean
   number, and the stocks are cheap to trade and easy to short. It is also the hardest place for the thesis to
   work, since these are the most heavily analysed stocks in the market. The first weekly expiry after the report
-  holds little besides the earnings event, so its straddle is mostly the earnings move. Entering at the next open
-  rather than the reaction-day close is deliberate: the open is the first price I could actually trade at after
-  seeing the close. Earnings seasons pack many reports into a few weeks, so even one-week trades can overlap: up to
-  five have been open at once. Four positions at 25% put the whole account to work in the busiest weeks without
-  borrowing, and when more than four overlap each one shrinks instead of adding leverage.</p>
+  holds little besides the earnings event, so its straddle is mostly the earnings move. The trend runs from one
+  report to the next because that is the stretch in which the market builds its story about a company; 60
+  sessions is about one quarter, for a company with no earlier report on file.</p>
+<p>The early exit follows from the mechanism. When the market under-reacts, the stock usually keeps moving within
+  a few days. If after three sessions the trade is losing, this report was most likely priced in full, and holding
+  on would mean carrying the risk without the reason for it. Trades come about 14 a year and rarely overlap: on a
+  typical day at most one is open, and five is the most there have ever been. At 35% one position is large enough
+  to matter, and when three or more overlap each one shrinks instead of adding leverage.</p>
+
+<h2>Placing a trade</h2>
+<p>All times are New York time. Most top-20 companies report either before the open, between about 6:00 and 8:00
+  am, or right after the close, between 4:00 and 4:30 pm. Either way the rule waits for one full session of trading
+  on the news before it does anything.</p>
+<p class="tcap"><b>Table 2.</b> A trade, step by step.</p>
+<div class="scroll"><table class="rules">
+  <tr><th>When</th><th>Time</th><th>What happens</th></tr>
+  <tr><td>Last session before the report</td><td>4:00 pm close</td><td>The expected move is fixed from the closing
+    quotes of the at-the-money call and put, and the trend is measured up to this close.</td></tr>
+  <tr><td>Reaction day</td><td>4:00 pm close</td><td>The close-to-close move is compared with the expected move and
+    the trend. The nightly job runs at about 10 pm (03:00 UTC) and has the answer.</td></tr>
+  <tr><td>Next session</td><td>9:30 am open</td><td>Market-on-open orders: buy or short the stock with 35% of equity
+    and take the opposite position in the same dollar amount of SPY. Both fill in the opening auction, usually 26 to 42
+    hours after the report came out (longer over a weekend).</td></tr>
+  <tr><td>Third session in the trade</td><td>4:00 pm close</td><td>If the hedged position is below zero, counting
+    the entry cost, both legs are closed with market-on-open orders the next morning.</td></tr>
+  <tr><td>16 sessions after entry</td><td>9:30 am open</td><td>Otherwise both legs are closed at the open, a little
+    over three weeks after entry.</td></tr>
+</table></div>
+<p style="margin-top:1em">I trade in the opening auction rather than during the day because it is the first price
+  available once the signal is known, it is where the backtest's prices come from, and for these stocks it is deep
+  enough to take the order. The SPY leg is sized once at entry and not rebalanced, and the shorts are in
+  easy-to-borrow names.</p>
+<p>Two trades from this summer show both exits. Palantir reported on Monday 3 August after the close. Its options
+  priced a move of ±12.2%; on Tuesday it closed up 29.5%, after trailing SPY by 12% since its May report, so the
+  move went against the trend. I bought at Wednesday's open, 41 hours after the release, with SPY short beside it.
+  At Friday's close the trade was up 6.4%, so it stayed on, and it closed at the open on Thursday 27 August, up
+  11.3% after the hedge and costs. Amazon reported on Thursday 30 July after the close and rose 15.3% on Friday
+  against ±9.2% priced, after trailing SPY by 14% since its April report. I bought at Monday's open. By Wednesday's
+  close the trade was down 4.8%, so it closed at Thursday's open, 4.9% down.</p>
 
 <h2>Time horizon</h2>
 <ul>
-  <li>Each trade lasts five trading days, one week. For companies this closely followed, most of the
-    follow-through comes early: analysts publish revised estimates within a day or two of the report, and large
-    holders do much of their rebalancing in the same week. A one-week trade also picks up little unrelated news,
-    such as the next macro release or a competitor's report. Holding anywhere from one day to two weeks gives a
-    similar average, between about 0.4% and 0.65% a trade.</li>
-  <li>About <span id="v-peryear">29</span> trades a year, bunched in the four earnings seasons (late January to
+  <li>Each trade lasts at most 16 trading days, a little over three weeks. Most of the estimate revisions and the
+    repositioning by large holders happen in the first few weeks after a report, and the trade is closed long
+    before the run-up to the next one. Trades that are losing after three days are closed then; about four in ten
+    end that way.</li>
+  <li>Holding for two and a half to four weeks, checking after two to four sessions, or measuring the trend over
+    the last 40 to 100 sessions instead of since the last report all give similar results.</li>
+  <li>About <span id="v-peryear">14</span> trades a year, bunched in the four earnings seasons (late January to
     February, April to May, July to August, October to November). December is nearly empty: Oracle and Broadcom
     are the only top-20 companies that report.</li>
-  <li>The edge should last as long as investors keep under-reacting to large surprises. That is a behavioural
-    pattern, so I expect its strength to vary. In this sample the average trade made money in all five years:
-    most in 2023, least in 2024, when it was about flat. The wrong-if conditions below are how I would notice
-    that it has stopped for good.</li>
+  <li>The edge should last as long as investors keep updating slowly on news that breaks a trend. That is a
+    behavioural pattern, so I expect its strength to vary. In this sample it was strong from 2023 to 2025 and about
+    flat in 2022 and 2026. The wrong-if conditions below are how I would notice that it has stopped for good.</li>
 </ul>
 
 <h2>Tracker</h2>
 <p>For every report by a company in that year's top 20, the tracker compares the expected move with the actual
-  reaction. Every signal gets the five-day hedged trade, and the green line in Figure 1 adds up those trade returns
-  in the order the trades were entered. The grey line does the same for the reports that stayed inside the
-  expected move, which serve as a control group. If the thesis is right, the green line should rise and the grey
-  one should not. The lower panel is the average of the last 20 closed trades, which is the pause condition in
-  the wrong-if section.</p>
+  reaction and checks the trend. Every signal gets the hedged trade, and the green line in Figure 1 adds up those
+  trade returns in the order the trades were entered. The two grey lines take the same trade after the other
+  reports: the solid one after surprises that went with the trend, the dotted one after reactions inside the
+  expected move. If the thesis is right, the green line should rise and the grey ones should not. The lower panel
+  is the average of the last ten closed trades, which is the pause condition in the wrong-if section.</p>
 
 <figure class="wide">
   <div id="chart" class="plot" style="height:560px"></div>
   <figcaption id="chart-cap"><b>Figure 1.</b></figcaption>
 </figure>
 
-<p>The signals end at <span id="v-sigcum">+69%</span> over <span id="v-sign">144</span> trades and the control
-  at <span id="v-ctlcum">−40%</span> over <span id="v-ctln">255</span>. For most of the period the grey line wanders
-  between about −20% and +37%, roughly zero per trade, and most of its final loss came in the autumn 2026 selloff.
-  The green line has stayed above it since July 2022, and the signals beat the control in four of the five years.
-  That gap is the main evidence for the thesis: buying whatever moved after earnings does not work by itself;
-  what matters is that the move was bigger than the options expected. The green line also ends every year higher
-  than it started: steeply in 2023, barely in 2024, and steadily in 2025 and 2026.</p>
+<p>The signals end at <span id="v-sigcum">+174%</span> over <span id="v-sign">70</span> trades. Surprises that went
+  with the trend end at <span id="v-wtcum">+5%</span> over <span id="v-wtn">74</span>, and reactions inside the
+  expected move at <span id="v-nscum">−61%</span> over <span id="v-nsn">255</span>. That covers both parts of the
+  thesis. The move has to be bigger than the options expected, and among those surprises the drift is in the ones
+  that break the trend; the ones that confirm it go nowhere. The green line ended 2022 a little below zero, climbed
+  through 2023, 2024 and 2025, and has been flat in 2026.</p>
 
-<div class="wide pair">
-  <div>
-    <p class="tcap"><b>Table 2.</b> Latest reports by top-20 companies.</p>
-    <div class="scroll"><table id="t-reports"></table></div>
-  </div>
-  <div>
-    <p class="tcap"><b>Table 3.</b> Most recent trades.</p>
-    <div class="scroll"><table id="t-trades"></table></div>
-  </div>
-</div>
+<p class="tcap"><b>Table 3.</b> Latest reports by top-20 companies.</p>
+<div class="scroll"><table id="t-reports"></table></div>
+<p class="tcap" style="margin-top:28px"><b>Table 4.</b> Most recent trades.</p>
+<div class="scroll"><table id="t-trades"></table></div>
 <p class="tcap" style="margin-top:10px">“Priced” is the straddle as a percentage of the share price; “moved” is the
-  reaction-day move. Trade returns are over five sessions, net of SPY and costs. Shaded rows are signals and open
-  trades.</p>
+  reaction-day move; “trend” is the stock against SPY since its previous report. “Day 4” means the trade was losing
+  after three sessions and closed at the next open; “full” means it ran the 16 sessions. Returns are net of SPY and
+  costs. Shaded rows are signals and open trades.</p>
 
 <h2>Results, alpha and costs</h2>
-<p class="tcap"><b>Table 4.</b> The rule against SPY and T-bills. <span id="bt-cap"></span></p>
+<p class="tcap"><b>Table 5.</b> The rule against SPY and T-bills. <span id="bt-cap"></span></p>
 <div class="wide scroll"><table id="t-bt"></table></div>
 
 <figure class="wide">
@@ -227,97 +269,98 @@
     only.</figcaption>
 </figure>
 
-<p>The average trade made <span id="r-mean">+0.48%</span> over its five days after the SPY hedge and costs. The
-  median is <span id="r-med">+0.18%</span> and <span id="r-win">52</span>% of trades made money. Longs and shorts
-  did about equally well (+0.47% and +0.49%), and dropping the five best and five worst trades leaves the average
-  almost unchanged at +0.45%. Over <span id="r-n">144</span> closed trades the t-statistic of the mean is about
-  <span id="r-t">1.3</span>, so the per-trade number alone is not statistically significant. What I find more
-  convincing is how consistent it is: positive in every year, about equal on both sides, and ahead of the control
-  group in four years out of five.</p>
-<p>At 25% of equity per position the rule returned <span id="r-cagr">7.8%</span> a year, against
-  <span id="r-spy">8.2%</span> for SPY and <span id="r-bill">4.2%</span> for T-bills. SPY made more in total, but
-  the rule got there with <span id="r-vol">7%</span> volatility (SPY <span id="r-spyvol">18%</span>) and a worst
-  drawdown of <span id="r-dd">−7.1%</span> (SPY <span id="r-spydd">−25.4%</span>), so its Sharpe ratio is higher,
-  <span id="r-sharpe">0.55</span> against <span id="r-spysharpe">0.30</span>. It made money in every calendar year,
-  including 2022, when SPY lost 20%, and it is ahead of SPY so far in 2026. Its daily correlation with SPY is about zero, so it adds return without adding market risk,
-  which is what a hedged strategy is for. A bit over half of the return is T-bill interest: with one-week trades
-  the account holds a position on only about 40% of days, so most of the time it sits in bills.</p>
+<p>The average trade made <span id="r-mean">+2.49%</span> after the SPY hedge and costs. The median is
+  <span id="r-med">−0.47%</span> and <span id="r-win">44</span>% of trades made money, because the early exit turns
+  many trades into small losses: the <span id="r-stopn">29</span> trades closed after three days lost
+  <span id="r-stopmean">2.5%</span> on average, while the <span id="r-fulln">41</span> that ran the full 16 sessions
+  made <span id="r-fullmean">6.0%</span>. The worst single trade lost 7.3%. Shorts did better than longs
+  (<span id="r-short">+3.17%</span> against <span id="r-long">+1.87%</span>). Over <span id="r-n">70</span> closed
+  trades the t-statistic of the mean is about <span id="r-t">2.4</span>.</p>
+<p>At 35% of equity per position the rule returned <span id="r-cagr">16.5%</span> a year, against
+  <span id="r-spy">8.2%</span> for SPY and <span id="r-bill">4.2%</span> for T-bills, with <span id="r-vol">9%</span>
+  volatility (SPY <span id="r-spyvol">18%</span>) and a worst drawdown of <span id="r-dd">−7.7%</span> (SPY
+  <span id="r-spydd">−25.4%</span>). Its Sharpe ratio is <span id="r-sharpe">1.30</span> against
+  <span id="r-spysharpe">0.30</span> for SPY. It was ahead of SPY in four of the five years: flat in 2022, when SPY
+  lost 20%, well ahead in 2023 and 2025, a little behind in 2024, and slightly ahead so far in 2026. Its daily
+  correlation with SPY is about zero, so it adds return without adding market risk. About a quarter of the return
+  is T-bill interest: the account holds a position on about 40% of days.</p>
 <p>Costs are 20 bp per round trip on both legs. Quoted spreads on these stocks are usually a basis point or two,
-  so the rest allows for a worse fill at the open after a big gap. At 25% per position and about 29 trades a year
-  this costs roughly 1.5% of equity a year, already taken out of the numbers above. Borrow fees on the shorts are
-  not charged; these are easy-to-borrow names, and a week of borrow comes to about a basis point. Putting it
-  together, the alpha left after costs is roughly <span id="r-mean1">0.5%</span> per trade, or about
-  <span id="r-alpha">4%</span> a year over cash at this sizing, with a wide error band around both numbers.</p>
+  so the rest allows for a worse fill in the opening auction after a big gap. At 35% per position and about 14
+  trades a year this costs roughly 1% of equity a year, already taken out of the numbers above. Borrow fees on the
+  shorts are not charged; these are easy-to-borrow names, and three weeks of borrow comes to a few basis points.
+  Putting it together, the alpha left after costs is roughly <span id="r-mean1">2.5%</span> per trade, or about
+  <span id="r-alpha">12%</span> a year over cash at this sizing, with a wide error band around both numbers.</p>
 
 <h2>Wrong-if conditions</h2>
-<p>Three numbers, recomputed every night from the tracker. The first only pauses new trades. Either of the other
-  two would make me drop the thesis.</p>
-<p class="tcap"><b>Table 5.</b> The conditions and where they stand tonight.</p>
+<p>Four numbers, recomputed every night from the tracker. The first only pauses new trades. The third would make
+  me drop the trend condition and go back to trading every surprise. The second or the fourth would make me drop
+  the thesis.</p>
+<p class="tcap"><b>Table 6.</b> The conditions and where they stand tonight.</p>
 <div class="scroll"><table id="t-conds"></table></div>
 <p style="margin-top:1em">The first is the fast check: a run of losing trades is the first sign the market has
-  stopped rewarding the drift. The second covers about eight earnings seasons, long enough that one bad season
-  cannot decide it. The third tests the premise itself. If large surprises stop happening, the options market has
-  learned to price these reports and there is nothing left to trade.</p>
-<p>The pause has been on four times: for two weeks in August 2022 and again in August 2024, from September 2024
-  to May 2025, and from February to June 2026. It has been off since 12 June 2026. The backtest above ignores the
-  pause and takes every signal; from here on, it decides whether new trades are taken.</p>
+  stopped rewarding the drift. Ten trades is about three earnings seasons. The second covers about eight seasons,
+  long enough that one bad season cannot decide it. The third tests the new part of the thesis directly: if the
+  trend stops separating good surprises from bad ones, it is just filtering out trades. The fourth tests the
+  premise. If large surprises stop happening, the options market has learned to price these reports and there is
+  nothing left to trade.</p>
+<p>The pause has been on four times: for two weeks in August 2022, from November 2022 to February 2023, for a week
+  around the start of August 2024, and from March to August 2026. It has been off since 27 August 2026. The backtest above ignores
+  the pause and takes every signal; from here on, it decides whether new trades are taken.</p>
 
 <h2>Macro environment</h2>
 <p class="tcap">As of 11 December 2026.</p>
-<p>The thesis needs company news to be what moves individual stocks. In 2023 and 2025 it largely was, and those
-  were the rule's best years. In 2022 rate hikes moved everything together, and 2026 has been a flat, choppy
-  market for most of the year followed by a sharp selloff in the AI names. The drift was thinner in both, but a
-  one-week trade still came out ahead, I think because it is out before most market-wide swings have time to
-  build.</p>
+<p>The thesis needs company news to be what moves individual stocks. From 2023 to 2025 it largely was, and the
+  rule made 21% to 31% a year. In 2022 rate hikes moved everything together, and 2026 has been a flat, choppy
+  market for most of the year followed by a sharp selloff in the AI names. In both years the rule was roughly flat
+  rather than losing money: the early exit cut the trades the market overrode before they could do much damage.</p>
 <p>That selloff is the main thing going on now. Between SPY's high on 6 October and 20 November, SPY fell 11.5%.
   Inside the top 20, Nvidia fell 48%, Oracle 30%, and Meta and Alphabet about 24%, while Walmart, Lilly and
   Berkshire Hathaway rose. The VIX went from 15 to a close of 35.9 on 20 November (CBOE). SPY then bounced about
   7% into early December before falling 2.9% on 10 December; on 11 December it was 9.5% below its October high,
-  and the VIX closed at 23.3. For this strategy the problem is that most of the top 20 are
-  technology companies. SPY does not hedge a sector-wide move, so a long or short in one of them picks up the
-  whole sector's swing. In a market like this most reports also get large reactions, so there are more signals,
-  and market-wide moves can drown out the company-specific drift. Holding for a week rather than a month keeps
-  that exposure short.</p>
+  and the VIX closed at 23.3. For this strategy the problem is that most of the top 20 are technology companies.
+  SPY does not hedge a sector-wide move, so a long or short in one of them picks up the whole sector's swing. A
+  selloff like this also breaks many trends at once, so the January season may bring more signals than usual,
+  and more of them will be fighting the sector.</p>
 <p>Rates matter mostly through the cash. The 3-month T-bill yields about 4.4% (LSEG) and the 10-year Treasury about
-  5.0% (FRED). Idle cash earns the bill rate and is a bit over half of the backtest's return, so a Fed cut would
-  lower the total noticeably while leaving the trades themselves alone. High long rates hit expensive growth stocks hardest, which feeds
-  back into the tech exposure above. Credit shows no stress: the Baa corporate spread over Treasuries was 1.55
-  percentage points on 8 December (FRED), a little under its 200-day average of 1.60. A fast widening would point
-  to a 2022-type market, where macro drives everything. The rule held up in 2022, but I would expect smaller
-  gains per trade and more time with the pause on.</p>
+  5.0% (FRED). Idle cash earns the bill rate and is about a quarter of the backtest's return, so a Fed cut would
+  lower the total a little and leave the trades alone. High long rates hit expensive growth stocks hardest, which
+  feeds back into the tech exposure above. Credit shows no stress: the Baa corporate spread over Treasuries was
+  1.55 percentage points on 8 December (FRED), a little under its 200-day average of 1.60. A fast widening would
+  point to a 2022-type market, where macro drives everything. Going by 2022, I would expect a flat year and more
+  time with the pause on, not large losses.</p>
 
 <h2>Limitations</h2>
 <ul>
-  <li>The edge per trade is small, about half a percent, and the t-statistic is about 1.3. Large trades matter in
-    both directions: the best, a long in Tesla after its April 2024 report, made 14%, and the worst, a short in
-    Broadcom in September 2024, lost 14%. The ten best trades add up to more than the total profit.</li>
-  <li>The sample is small: five years and 144 trades. 2024 was about flat per trade.</li>
-  <li>More than half of the account's return is T-bill interest. A Fed cut lowers it directly, and with the
-    account in a trade only about 40% of the time, the strategy uses its capital lightly.</li>
+  <li>The trend condition and the early exit were found in the same five years of data that the results above
+    come from. They hold in both halves of the sample and under the different settings listed in the time
+    horizon section, but the only clean test is the trades from here on, which the tracker records.</li>
+  <li>The sample is small: 70 trades, about 14 a year. A few carry the result. The best, a short in UnitedHealth
+    after its April 2025 report, made 47%, and the ten best trades add up to more than the total profit. The
+    early exit keeps the losers small, but one year without a large winner would look like 2022 or 2026.</li>
   <li>SPY hedges the market but not the sector. With this many technology names in the universe, a tech-wide move
     after a report shows up in the trade.</li>
   <li>This is a paper record. The tracker follows every signal but does not send orders; the orders this repo sends
     to the course server come from the Final Cycle wheel.</li>
   <li>Before this I tested several option trades around earnings: selling the straddle before the report, buying
     it, and running the drift with options instead of shares. None of them held up. The options version of the
-    drift did worse than shares, which makes sense: a bought option right after earnings is still expensive, and
-    over a week its time decay and spread eat most of a drift that is only about 0.5% a trade.</li>
+    drift did worse than shares, which makes sense: over three weeks a bought option loses a lot to time decay.</li>
 </ul>
 
 <h2>Conclusion</h2>
-<p>I think the effect is real, small and steady. The control group is the strongest evidence: the identical trade
-  after normal-sized reactions earns about nothing, so the size of the move against what the options priced is what
-  carries the signal. At a one-week horizon the average trade was positive in every year, longs and shorts did
-  about equally well, and the account never had a losing year, with well under half of SPY's volatility and less
-  than a third of its worst drawdown. The edge per trade is too small to prove much on its own, so with real money I would run
-  it as one piece of a larger portfolio, a return stream that does not move with the market, and let the pause
-  rule decide when to sit out.</p>
+<p>I think the effect is real, and larger than I expected in stocks this closely watched. The two control groups
+  are the strongest evidence: the identical trade after reactions inside the expected move loses money, and after
+  surprises that confirm the trend it earns about nothing, so the drift sits where the thesis says it should, in
+  surprises that break the trend. The early exit keeps the cost of being wrong small. The weak points are the small
+  number of trades, the dependence on a handful of large winners, and two flat years out of five. With real money I
+  would run it as one piece of a larger portfolio, a return stream that does not move with the market, and let the
+  pause rule decide when to sit out.</p>
 
 <h2>How it runs</h2>
-<p>Every weeknight a GitHub Action (<code>.github/workflows/nightly.yml</code>) logs in to LSEG with repository
-  secrets and runs <code>python -m drift.tracker</code>. It pulls the last week of daily bars for the top 20 and SPY,
-  the 3-month T-bill yield and the report dates. For each report whose reaction day has closed, it prices the
-  straddle at the previous close (two option quotes), adds a row to <code>drift/data/events.csv</code>, and rewrites
+<p>Every weeknight at about 10 pm New York time (03:00 UTC, with a retry at 3 am) a GitHub Action
+  (<code>.github/workflows/nightly.yml</code>) logs in to LSEG with repository secrets and runs
+  <code>python -m drift.tracker</code>. It pulls the last week of daily bars for the top 20 and SPY, the 3-month
+  T-bill yield and the report dates. For each report whose reaction day has closed, it prices the straddle at the
+  previous close (two option quotes), adds a row to <code>drift/data/events.csv</code>, and rewrites
   <code>docs/drift/tracker.json</code>, which is everything this page draws. A quiet night is about 40 LSEG
   requests.</p>
 <p>Data: LSEG for the S&amp;P 500 constituents and market caps, report dates and times, weekly option bid and ask
@@ -325,7 +368,7 @@
   history starts in January 2022 and every expected move comes from actual option quotes.</p>
 <pre>drift/
   snapshot.py   cuts the November 2026 research pull down to drift/data/
-  core.py       the rule: trades, portfolio, statistics, wrong-if checks
+  core.py       the rule: surprise, trend, trades, portfolio, statistics, wrong-if checks
   tracker.py    nightly update from LSEG  ->  docs/drift/tracker.json
   data/         universe.json, events.csv, bars.csv.gz, rate.csv
 
@@ -338,6 +381,8 @@ python -m drift.tracker --offline   # rebuild tracker.json from drift/data only<
     Research</i> 6(2), 159–178.</li>
   <li>Bernard, V. L. and Thomas, J. K. (1989). Post-earnings-announcement drift: delayed price response or risk
     premium? <i>Journal of Accounting Research</i> 27, 1–36.</li>
+  <li>Barberis, N., Shleifer, A. and Vishny, R. (1998). A model of investor sentiment. <i>Journal of Financial
+    Economics</i> 49(3), 307–343.</li>
 </ol>
 
 <footer>
