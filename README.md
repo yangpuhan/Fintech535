@@ -61,6 +61,30 @@ The original November 2026 pull (about 400 reports, a few thousand requests)
 was cut to `drift/data` by `snapshot.py`. New reports are priced the same way
 by `tracker.py` each night.
 
+To keep it running. The data does not come from the course server: that
+server pushes IB daily bars to `price_history.json`, and this strategy also
+needs option quotes and report dates. The `drift.tracker` step of
+`.github/workflows/nightly.yml` pulls those from LSEG at 03:00 UTC Tuesday to
+Saturday, with a retry at 08:00 UTC, and commits `drift/data` and
+`docs/drift/tracker.json`. The commit is what republishes the page. A new
+year needs nothing: the first night after the year's first session picks that
+year's top 20, and new names get about half a year of bars so their trend can
+be measured. If a night fails, the page keeps the last data, and its status
+line says how old that data is. To run it from a fork:
+
+1. Under Settings -> Secrets and variables -> Actions, add the repository
+   secrets `LSEG_APP_KEY`, `LSEG_USERNAME` and `LSEG_PASSWORD`. These are an
+   LSEG platform login; the app key is the one Workspace uses.
+2. Enable the workflows on the Actions tab. GitHub leaves scheduled workflows
+   off in a fork until you do.
+3. Under Settings -> Pages, publish from `main`, folder `/docs`.
+
+The same workflow also runs the Final Cycle's order step for Sanji. The drift
+step runs even if that step fails. LSEG allows one sign-in at a time, so a run
+fails while Workspace is open on the same account; the 08:00 UTC retry exists
+for that case. To run it by hand instead, open Workspace and run
+`python -m drift.tracker`.
+
 ---
 
 ## Final — The Nightly Wheel

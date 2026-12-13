@@ -109,7 +109,7 @@
     } else {
       msg += ' No positions are open.';
       if (j.through.slice(5, 7) === '12') {
-        msg += ' December is quiet: Oracle and Broadcom are the only top-20 companies that report before the January season.';
+        msg += ' December is quiet: few top-20 companies report between now and the January season.';
       }
     }
     $('status').innerHTML = 'Status with data through ' + day(j.through) + ': ' + msg;

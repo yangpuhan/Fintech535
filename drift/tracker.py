@@ -12,6 +12,10 @@ closed and is not yet in drift/data/events.csv, it prices the at-the-money
 call and put on the first weekly after the reaction day at the last close
 before the report (two requests, a neighbour strike or the monthly if
 needed) and appends the row. About forty requests on a quiet night.
+
+The first night after a year's first session also picks that year's top 20
+(two requests) and adds it to drift/data/universe.json. Until it has all 20,
+the previous year's list stays in use.
 """
 
 from __future__ import annotations
@@ -87,20 +91,57 @@ def _hist(ld, rics, fields, start, end, tries: int = 3):
     return df.apply(pd.to_numeric, errors="coerce").astype(float)
 
 
+def first_session(year: int) -> dt.date:
+    """The year's first NYSE session: the first weekday after New Year's Day, which
+    is observed on Monday 2 January when it falls on a Sunday."""
+    d = dt.date(year, 1, 2)
+    while d.weekday() >= 5 or (d == dt.date(year, 1, 2) and d.weekday() == 0):
+        d += dt.timedelta(days=1)
+    return d
+
+
+def top20(ld, day: dt.date) -> list[str]:
+    """The 20 largest S&P 500 companies by market cap on `day`, one share class each
+    (GOOGL rather than GOOG, the class the earlier years follow)."""
+    c = ld.get_data(".SPX", ["TR.IndexConstituentRIC"], {"SDate": str(day)})
+    m = ld.get_data(c.iloc[:, 1].dropna().tolist(), ["TR.CompanyMarketCap"], {"SDate": str(day), "Curn": "USD"})
+    m.columns = ["ric", "mcap"]
+    m["mcap"] = pd.to_numeric(m["mcap"], errors="coerce")
+    m["name"] = m["ric"].map(core.tick)
+    m["alias"] = m["ric"].str.split(".").str[0].str.upper() != m["name"]
+    m = m.dropna(subset=["mcap"]).sort_values(["mcap", "alias"], ascending=[False, True])
+    return m.drop_duplicates("name").drop_duplicates("mcap")["ric"].head(20).tolist()
+
+
+def universe(ld, u: dict, today: dt.date) -> str:
+    """The year whose top 20 to follow tonight. A new year's list is picked once its
+    first session has closed; until then, or if LSEG cannot give all 20 tonight, the
+    previous year's list stays in use and the pick is tried again the next night."""
+    year = str(today.year)
+    if year in u["top20"]:
+        return year
+    first = first_session(today.year)
+    if today <= first:
+        return str(today.year - 1)
+    try:
+        top = _retry(lambda: top20(ld, first))
+    except Exception as e:
+        print(f"  {year} top 20: {str(e)[:120]}")
+        top = []
+    if len(top) < 20:
+        print(f"  the {year} top 20 is not available tonight ({len(top)} names); following {today.year - 1}'s list")
+        return str(today.year - 1)
+    u["top20"][year] = top
+    u["as_of"][year] = str(first)
+    json.dump(u, open(core.DATA / "universe.json", "w"), indent=1)
+    print(f"  {year} top 20 as of {first}: {', '.join(core.tick(r) for r in top)}")
+    return year
+
+
 def update(ld) -> str:
     u, ev, bars, rate = core.load()
     today = NOW.date()
-    year = str(today.year)
-    if year not in u["top20"]:                       # a new year: re-pick the top 20 on its first session
-        first = (pd.Timestamp(f"{year}-01-01") + pd.offsets.BDay(0)).date()
-        c = ld.get_data(".SPX", ["TR.IndexConstituentRIC"], {"SDate": str(first)})
-        m = ld.get_data(c.iloc[:, 1].dropna().tolist(), ["TR.CompanyMarketCap"], {"SDate": str(first), "Curn": "USD"})
-        m.columns = ["ric", "mcap"]
-        m["mcap"] = pd.to_numeric(m["mcap"], errors="coerce")
-        m = m.dropna().sort_values("mcap", ascending=False).drop_duplicates("mcap")
-        u["top20"][year] = m["ric"].head(20).tolist()
-        u["as_of"][year] = str(first)
-        json.dump(u, open(core.DATA / "universe.json", "w"), indent=1)
+    year = universe(ld, u, today)
     ric_of = {core.tick(r): r for y in sorted(u["top20"]) for r in u["top20"][y]}
     ric_of["SPY"] = "SPY"
     O, Cl = core.panel(bars, "open"), core.panel(bars, "close")
