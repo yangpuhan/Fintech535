@@ -1,6 +1,6 @@
 {
   "decided": "2026-12-16",
-  "for": "2026-12-17",
+  "for": "2026-12-18",
   "spot": 326.57,
   "gear": "wheel",
   "signals": {
@@ -36,10 +36,11 @@
   "orders": [],
   "why": [
     "gear WHEEL: close 326.57 above its 200-day average 309.93; 21-day vol 19.8% at or below its 1-year median 23.4%",
-    "credit pause: Baa-Treasury spread 1.65 (as of 2026-12-15) is above its 200-day average 1.60: no new put tonight"
+    "stale: the last close is 2026-12-16, but 2026-12-18 follows 2026-12-17, which Sanji has not resolved yet. No new orders this run."
   ],
-  "generated_utc": "2026-12-17T09:13:15Z",
+  "stale": true,
+  "generated_utc": "2026-12-17T14:49:52Z",
   "session": "platform",
-  "run": "https://github.com/yangpuhan/Fintech535/actions/runs/50017972106",
+  "run": "https://github.com/yangpuhan/Fintech535/actions/runs/50080339231",
   "open_orders": []
 }
