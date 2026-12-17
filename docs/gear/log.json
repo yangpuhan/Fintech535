@@ -211,5 +211,16 @@
     "rv_median": 23.4,
     "orders": [],
     "why": "stale: the last close is 2026-12-15, but 2026-12-17 follows 2026-12-16, which Sanji has not resolved yet. No new orders this run."
+  },
+  {
+    "decided": "2026-12-16",
+    "for": "2026-12-17",
+    "gear": "wheel",
+    "close": 326.57,
+    "sma": 309.93,
+    "rv": 19.8,
+    "rv_median": 23.4,
+    "orders": [],
+    "why": "credit pause: Baa-Treasury spread 1.65 (as of 2026-12-15) is above its 200-day average 1.60: no new put tonight"
   }
 ]

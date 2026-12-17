@@ -1,12 +1,12 @@
 {
-  "decided": "2026-12-15",
+  "decided": "2026-12-16",
   "for": "2026-12-17",
-  "spot": 327.68,
+  "spot": 326.57,
   "gear": "wheel",
   "signals": {
-    "close": 327.68,
-    "sma": 309.62,
-    "rv": 19.9,
+    "close": 326.57,
+    "sma": 309.93,
+    "rv": 19.8,
     "rv_median": 23.4,
     "up": true,
     "calm": true,
@@ -28,19 +28,18 @@
   },
   "credit": {
     "stress": true,
-    "baa": 1.62,
-    "baa_ma": 1.597,
-    "asof": "2026-12-14"
+    "baa": 1.65,
+    "baa_ma": 1.596,
+    "asof": "2026-12-15"
   },
   "pick": null,
   "orders": [],
   "why": [
-    "gear WHEEL: close 327.68 above its 200-day average 309.62; 21-day vol 19.9% at or below its 1-year median 23.4%",
-    "stale: the last close is 2026-12-15, but 2026-12-17 follows 2026-12-16, which Sanji has not resolved yet. No new orders this run."
+    "gear WHEEL: close 326.57 above its 200-day average 309.93; 21-day vol 19.8% at or below its 1-year median 23.4%",
+    "credit pause: Baa-Treasury spread 1.65 (as of 2026-12-15) is above its 200-day average 1.60: no new put tonight"
   ],
-  "stale": true,
-  "generated_utc": "2026-12-16T18:37:39Z",
+  "generated_utc": "2026-12-17T09:13:15Z",
   "session": "platform",
-  "run": "https://github.com/yangpuhan/Fintech535/actions/runs/49873998022",
+  "run": "https://github.com/yangpuhan/Fintech535/actions/runs/50017972106",
   "open_orders": []
 }
