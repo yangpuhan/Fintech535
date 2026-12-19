@@ -64,9 +64,9 @@
     "credit calm: Baa-Treasury spread 1.59 (as of 2026-12-17) is below its 200-day average 1.59",
     "flat: sell 3 2027-01-15 330 put (delta -0.32, IV 22.5%, last mid 4.62), secured by $99,000"
   ],
-  "generated_utc": "2026-12-19T08:52:52Z",
+  "generated_utc": "2026-12-19T13:47:37Z",
   "session": "platform",
-  "run": "https://github.com/yangpuhan/Fintech535/actions/runs/50467499360",
+  "run": "https://github.com/yangpuhan/Fintech535/actions/runs/50494888592",
   "open_orders": [
     {
       "id": "aapl-sht-p-20270115-330-2026-12-21",
