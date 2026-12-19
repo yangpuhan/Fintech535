@@ -1,12 +1,12 @@
 {
-  "decided": "2026-12-17",
+  "decided": "2026-12-18",
   "for": "2026-12-21",
-  "spot": 328.73,
+  "spot": 337.76,
   "gear": "wheel",
   "signals": {
-    "close": 328.73,
-    "sma": 310.26,
-    "rv": 20.1,
+    "close": 337.76,
+    "sma": 310.65,
+    "rv": 22.6,
     "rv_median": 23.4,
     "up": true,
     "calm": true,
@@ -27,20 +27,59 @@
     "premium": null
   },
   "credit": {
-    "stress": true,
-    "baa": 1.65,
-    "baa_ma": 1.596,
-    "asof": "2026-12-16"
+    "stress": false,
+    "baa": 1.59,
+    "baa_ma": 1.595,
+    "asof": "2026-12-17"
   },
-  "pick": null,
-  "orders": [],
-  "why": [
-    "gear WHEEL: close 328.73 above its 200-day average 310.26; 21-day vol 20.1% at or below its 1-year median 23.4%",
-    "stale: the last close is 2026-12-17, but 2026-12-21 follows 2026-12-18, which Sanji has not resolved yet. No new orders this run."
+  "pick": {
+    "right": "P",
+    "expiry": "2027-01-15",
+    "strike": 330,
+    "delta": -0.325,
+    "iv": 22.5,
+    "bid": 4.4,
+    "oi": 14978,
+    "ask": 4.85,
+    "mid": 4.62,
+    "quotes": 18
+  },
+  "orders": [
+    {
+      "id": "aapl-sht-p-20270115-330-2026-12-21",
+      "for": "2026-12-21",
+      "order_type": "lmt",
+      "action": "SHT",
+      "qty": 3,
+      "underlying": 265598,
+      "contract": "put",
+      "expiry": "2027-01-15",
+      "strike": 330,
+      "ref": "open",
+      "lmt_prc": "mid"
+    }
   ],
-  "stale": true,
-  "generated_utc": "2026-12-18T14:38:47Z",
+  "why": [
+    "gear WHEEL: close 337.76 above its 200-day average 310.65; 21-day vol 22.6% at or below its 1-year median 23.4%",
+    "credit calm: Baa-Treasury spread 1.59 (as of 2026-12-17) is below its 200-day average 1.59",
+    "flat: sell 3 2027-01-15 330 put (delta -0.32, IV 22.5%, last mid 4.62), secured by $99,000"
+  ],
+  "generated_utc": "2026-12-19T08:52:52Z",
   "session": "platform",
-  "run": "https://github.com/yangpuhan/Fintech535/actions/runs/50317407137",
-  "open_orders": []
+  "run": "https://github.com/yangpuhan/Fintech535/actions/runs/50467499360",
+  "open_orders": [
+    {
+      "id": "aapl-sht-p-20270115-330-2026-12-21",
+      "for": "2026-12-21",
+      "order_type": "lmt",
+      "action": "SHT",
+      "qty": 3,
+      "underlying": 265598,
+      "contract": "put",
+      "expiry": "2027-01-15",
+      "strike": 330,
+      "ref": "open",
+      "lmt_prc": "mid"
+    }
+  ]
 }
