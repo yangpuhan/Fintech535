@@ -1,12 +1,12 @@
 {
-  "decided": "2026-12-18",
-  "for": "2026-12-21",
-  "spot": 337.76,
+  "decided": "2026-12-21",
+  "for": "2026-12-22",
+  "spot": 342.01,
   "gear": "wheel",
   "signals": {
-    "close": 337.76,
-    "sma": 310.65,
-    "rv": 22.6,
+    "close": 342.01,
+    "sma": 311.07,
+    "rv": 23.0,
     "rv_median": 23.4,
     "up": true,
     "calm": true,
@@ -28,56 +28,56 @@
   },
   "credit": {
     "stress": false,
-    "baa": 1.59,
-    "baa_ma": 1.595,
-    "asof": "2026-12-17"
+    "baa": 1.57,
+    "baa_ma": 1.594,
+    "asof": "2026-12-18"
   },
   "pick": {
     "right": "P",
     "expiry": "2027-01-15",
-    "strike": 330,
-    "delta": -0.325,
-    "iv": 22.5,
-    "bid": 4.4,
-    "oi": 14978,
-    "ask": 4.85,
-    "mid": 4.62,
-    "quotes": 18
+    "strike": 332.5,
+    "delta": -0.285,
+    "iv": 22.0,
+    "bid": 3.5,
+    "oi": null,
+    "ask": 3.7,
+    "mid": 3.6,
+    "quotes": 26
   },
   "orders": [
     {
-      "id": "aapl-sht-p-20270115-330-2026-12-21",
-      "for": "2026-12-21",
+      "id": "aapl-sht-p-20270115-332.5-2026-12-22",
+      "for": "2026-12-22",
       "order_type": "lmt",
       "action": "SHT",
       "qty": 3,
       "underlying": 265598,
       "contract": "put",
       "expiry": "2027-01-15",
-      "strike": 330,
+      "strike": 332.5,
       "ref": "open",
       "lmt_prc": "mid"
     }
   ],
   "why": [
-    "gear WHEEL: close 337.76 above its 200-day average 310.65; 21-day vol 22.6% at or below its 1-year median 23.4%",
-    "credit calm: Baa-Treasury spread 1.59 (as of 2026-12-17) is below its 200-day average 1.59",
-    "flat: sell 3 2027-01-15 330 put (delta -0.32, IV 22.5%, last mid 4.62), secured by $99,000"
+    "gear WHEEL: close 342.01 above its 200-day average 311.07; 21-day vol 23.0% at or below its 1-year median 23.4%",
+    "credit calm: Baa-Treasury spread 1.57 (as of 2026-12-18) is below its 200-day average 1.59",
+    "flat: sell 3 2027-01-15 332.5 put (delta -0.28, IV 22.0%, last mid 3.60), secured by $99,750"
   ],
-  "generated_utc": "2026-12-19T13:47:37Z",
+  "generated_utc": "2026-12-22T09:48:51Z",
   "session": "platform",
-  "run": "https://github.com/yangpuhan/Fintech535/actions/runs/50494888592",
+  "run": "https://github.com/yangpuhan/Fintech535/actions/runs/51026218796",
   "open_orders": [
     {
-      "id": "aapl-sht-p-20270115-330-2026-12-21",
-      "for": "2026-12-21",
+      "id": "aapl-sht-p-20270115-332.5-2026-12-22",
+      "for": "2026-12-22",
       "order_type": "lmt",
       "action": "SHT",
       "qty": 3,
       "underlying": 265598,
       "contract": "put",
       "expiry": "2027-01-15",
-      "strike": 330,
+      "strike": 332.5,
       "ref": "open",
       "lmt_prc": "mid"
     }
