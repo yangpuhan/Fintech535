@@ -1,6 +1,6 @@
 {
   "decided": "2026-12-22",
-  "for": "2026-12-23",
+  "for": "2026-12-24",
   "spot": 341.54,
   "gear": "wheel",
   "signals": {
@@ -32,41 +32,16 @@
     "baa_ma": 1.593,
     "asof": "2026-12-21"
   },
-  "pick": {
-    "right": "P",
-    "expiry": "2027-01-15",
-    "strike": 332.5,
-    "delta": -0.297,
-    "iv": 22.9,
-    "bid": 3.8,
-    "oi": 51,
-    "ask": 4.0,
-    "mid": 3.9,
-    "quotes": 26
-  },
-  "orders": [
-    {
-      "id": "aapl-sht-p-20270115-332.5-2026-12-23",
-      "for": "2026-12-23",
-      "order_type": "lmt",
-      "action": "SHT",
-      "qty": 3,
-      "underlying": 265598,
-      "contract": "put",
-      "expiry": "2027-01-15",
-      "strike": 332.5,
-      "ref": "open",
-      "lmt_prc": "mid"
-    }
-  ],
+  "pick": null,
+  "orders": [],
   "why": [
     "gear WHEEL: close 341.54 above its 200-day average 311.48; 21-day vol 22.0% at or below its 1-year median 23.4%",
-    "credit calm: Baa-Treasury spread 1.56 (as of 2026-12-21) is below its 200-day average 1.59",
-    "flat: sell 3 2027-01-15 332.5 put (delta -0.30, IV 22.9%, last mid 3.90), secured by $99,750"
+    "stale: the last close is 2026-12-22, but 2026-12-24 follows 2026-12-23, which Sanji has not resolved yet. No new orders this run."
   ],
-  "generated_utc": "2026-12-23T09:30:32Z",
+  "stale": true,
+  "generated_utc": "2026-12-23T15:28:10Z",
   "session": "platform",
-  "run": "https://github.com/yangpuhan/Fintech535/actions/runs/51298300499",
+  "run": "https://github.com/yangpuhan/Fintech535/actions/runs/51368795013",
   "open_orders": [
     {
       "id": "aapl-sht-p-20270115-332.5-2026-12-23",
