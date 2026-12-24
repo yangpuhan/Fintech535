@@ -1,12 +1,12 @@
 {
-  "decided": "2026-12-22",
+  "decided": "2026-12-23",
   "for": "2026-12-24",
-  "spot": 341.54,
+  "spot": 342.43,
   "gear": "wheel",
   "signals": {
-    "close": 341.54,
-    "sma": 311.48,
-    "rv": 22.0,
+    "close": 342.43,
+    "sma": 311.89,
+    "rv": 21.0,
     "rv_median": 23.4,
     "up": true,
     "calm": true,
@@ -28,31 +28,56 @@
   },
   "credit": {
     "stress": false,
-    "baa": 1.56,
-    "baa_ma": 1.593,
-    "asof": "2026-12-21"
+    "baa": 1.58,
+    "baa_ma": 1.592,
+    "asof": "2026-12-22"
   },
-  "pick": null,
-  "orders": [],
-  "why": [
-    "gear WHEEL: close 341.54 above its 200-day average 311.48; 21-day vol 22.0% at or below its 1-year median 23.4%",
-    "stale: the last close is 2026-12-22, but 2026-12-24 follows 2026-12-23, which Sanji has not resolved yet. No new orders this run."
-  ],
-  "stale": true,
-  "generated_utc": "2026-12-23T15:28:10Z",
-  "session": "platform",
-  "run": "https://github.com/yangpuhan/Fintech535/actions/runs/51368795013",
-  "open_orders": [
+  "pick": {
+    "right": "P",
+    "expiry": "2027-01-15",
+    "strike": 335,
+    "delta": -0.311,
+    "iv": 20.9,
+    "bid": 3.6,
+    "oi": 9983,
+    "ask": 3.8,
+    "mid": 3.7,
+    "quotes": 27
+  },
+  "orders": [
     {
-      "id": "aapl-sht-p-20270115-332.5-2026-12-23",
-      "for": "2026-12-23",
+      "id": "aapl-sht-p-20270115-335-2026-12-24",
+      "for": "2026-12-24",
       "order_type": "lmt",
       "action": "SHT",
-      "qty": 3,
+      "qty": 2,
       "underlying": 265598,
       "contract": "put",
       "expiry": "2027-01-15",
-      "strike": 332.5,
+      "strike": 335,
+      "ref": "open",
+      "lmt_prc": "mid"
+    }
+  ],
+  "why": [
+    "gear WHEEL: close 342.43 above its 200-day average 311.89; 21-day vol 21.0% at or below its 1-year median 23.4%",
+    "credit calm: Baa-Treasury spread 1.58 (as of 2026-12-22) is below its 200-day average 1.59",
+    "flat: sell 2 2027-01-15 335 put (delta -0.31, IV 20.9%, last mid 3.70), secured by $67,000"
+  ],
+  "generated_utc": "2026-12-24T09:47:19Z",
+  "session": "platform",
+  "run": "https://github.com/yangpuhan/Fintech535/actions/runs/51558746082",
+  "open_orders": [
+    {
+      "id": "aapl-sht-p-20270115-335-2026-12-24",
+      "for": "2026-12-24",
+      "order_type": "lmt",
+      "action": "SHT",
+      "qty": 2,
+      "underlying": 265598,
+      "contract": "put",
+      "expiry": "2027-01-15",
+      "strike": 335,
       "ref": "open",
       "lmt_prc": "mid"
     }
