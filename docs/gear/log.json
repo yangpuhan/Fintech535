@@ -279,5 +279,18 @@
     "rv_median": 23.4,
     "orders": [],
     "why": "stale: the last close is 2026-12-23, but 2026-12-28 follows 2026-12-24, which Sanji has not resolved yet. No new orders this run."
+  },
+  {
+    "decided": "2026-12-24",
+    "for": "2026-12-28",
+    "gear": "wheel",
+    "close": 345.67,
+    "sma": 312.31,
+    "rv": 20.6,
+    "rv_median": 23.4,
+    "orders": [
+      "aapl-sht-p-20270115-337.5-2026-12-28"
+    ],
+    "why": "flat: sell 2 2027-01-15 337.5 put (delta -0.29, IV 20.4%, last mid 3.25), secured by $67,500"
   }
 ]
