@@ -1,11 +1,11 @@
 {
-  "decided": "2026-12-24",
-  "for": "2026-12-28",
-  "spot": 345.67,
+  "decided": "2026-12-28",
+  "for": "2026-12-29",
+  "spot": 343.76,
   "gear": "wheel",
   "signals": {
-    "close": 345.67,
-    "sma": 312.31,
+    "close": 343.76,
+    "sma": 312.75,
     "rv": 20.6,
     "rv_median": 23.4,
     "up": true,
@@ -32,54 +32,14 @@
     "baa_ma": 1.591,
     "asof": "2026-12-23"
   },
-  "pick": {
-    "right": "P",
-    "expiry": "2027-01-15",
-    "strike": 337.5,
-    "delta": -0.291,
-    "iv": 20.4,
-    "bid": 3.15,
-    "oi": 689,
-    "ask": 3.35,
-    "mid": 3.25,
-    "quotes": 27
-  },
-  "orders": [
-    {
-      "id": "aapl-sht-p-20270115-337.5-2026-12-28",
-      "for": "2026-12-28",
-      "order_type": "lmt",
-      "action": "SHT",
-      "qty": 2,
-      "underlying": 265598,
-      "contract": "put",
-      "expiry": "2027-01-15",
-      "strike": 337.5,
-      "ref": "open",
-      "lmt_prc": "mid"
-    }
-  ],
+  "pick": null,
+  "orders": [],
   "why": [
-    "gear WHEEL: close 345.67 above its 200-day average 312.31; 21-day vol 20.6% at or below its 1-year median 23.4%",
-    "credit calm: Baa-Treasury spread 1.58 (as of 2026-12-23) is below its 200-day average 1.59",
-    "flat: sell 2 2027-01-15 337.5 put (delta -0.29, IV 20.4%, last mid 3.25), secured by $67,500"
+    "gear WHEEL: close 343.76 above its 200-day average 312.75; 21-day vol 20.6% at or below its 1-year median 23.4%",
+    "earnings 2027-02-01 fall inside the 2027-02-19 expiry: no new short tonight"
   ],
-  "generated_utc": "2026-12-26T14:39:07Z",
+  "generated_utc": "2026-12-29T10:23:53Z",
   "session": "platform",
-  "run": "https://github.com/yangpuhan/Fintech535/actions/runs/51962354496",
-  "open_orders": [
-    {
-      "id": "aapl-sht-p-20270115-337.5-2026-12-28",
-      "for": "2026-12-28",
-      "order_type": "lmt",
-      "action": "SHT",
-      "qty": 2,
-      "underlying": 265598,
-      "contract": "put",
-      "expiry": "2027-01-15",
-      "strike": 337.5,
-      "ref": "open",
-      "lmt_prc": "mid"
-    }
-  ]
+  "run": "https://github.com/yangpuhan/Fintech535/actions/runs/52500224962",
+  "open_orders": []
 }

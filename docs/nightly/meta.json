@@ -1,15 +1,15 @@
 {
-  "generated_utc": "2026-12-26T14:38:58Z",
+  "generated_utc": "2026-12-29T10:23:46Z",
   "session": "platform",
-  "through": "2026-12-24",
-  "aapl_close": 345.67,
-  "spy_close": 740.23,
+  "through": "2026-12-28",
+  "aapl_close": 343.76,
+  "spy_close": 738.58,
   "aapl_rv": 20.6,
   "spy_rv": 20.5,
   "window": 21,
   "run": {
-    "number": 71,
-    "url": "https://github.com/yangpuhan/Fintech535/actions/runs/51962354496",
+    "number": 72,
+    "url": "https://github.com/yangpuhan/Fintech535/actions/runs/52500224962",
     "event": "schedule"
   }
 }
