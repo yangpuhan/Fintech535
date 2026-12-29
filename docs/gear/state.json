@@ -1,6 +1,6 @@
 {
   "decided": "2026-12-28",
-  "for": "2026-12-29",
+  "for": "2026-12-30",
   "spot": 343.76,
   "gear": "wheel",
   "signals": {
@@ -36,10 +36,11 @@
   "orders": [],
   "why": [
     "gear WHEEL: close 343.76 above its 200-day average 312.75; 21-day vol 20.6% at or below its 1-year median 23.4%",
-    "earnings 2027-02-01 fall inside the 2027-02-19 expiry: no new short tonight"
+    "stale: the last close is 2026-12-28, but 2026-12-30 follows 2026-12-29, which Sanji has not resolved yet. No new orders this run."
   ],
-  "generated_utc": "2026-12-29T10:23:53Z",
+  "stale": true,
+  "generated_utc": "2026-12-29T16:11:03Z",
   "session": "platform",
-  "run": "https://github.com/yangpuhan/Fintech535/actions/runs/52500224962",
+  "run": "https://github.com/yangpuhan/Fintech535/actions/runs/52560515535",
   "open_orders": []
 }
