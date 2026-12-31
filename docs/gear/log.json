@@ -317,13 +317,13 @@
   },
   {
     "decided": "2026-12-30",
-    "for": "2026-12-31",
+    "for": "2027-01-04",
     "gear": "wheel",
     "close": 339.98,
     "sma": 313.65,
     "rv": 20.1,
     "rv_median": 23.4,
     "orders": [],
-    "why": "earnings 2027-02-01 fall inside the 2027-02-19 expiry: no new short tonight"
+    "why": "stale: the last close is 2026-12-30, but 2027-01-04 follows 2026-12-31, which Sanji has not resolved yet. No new orders this run."
   }
 ]
