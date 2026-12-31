@@ -1,12 +1,12 @@
 {
-  "decided": "2026-12-29",
-  "for": "2026-12-30",
-  "spot": 343.4,
+  "decided": "2026-12-30",
+  "for": "2026-12-31",
+  "spot": 339.98,
   "gear": "wheel",
   "signals": {
-    "close": 343.4,
-    "sma": 313.22,
-    "rv": 20.2,
+    "close": 339.98,
+    "sma": 313.65,
+    "rv": 20.1,
     "rv_median": 23.4,
     "up": true,
     "calm": true,
@@ -29,17 +29,17 @@
   "credit": {
     "stress": false,
     "baa": 1.57,
-    "baa_ma": 1.59,
-    "asof": "2026-12-24"
+    "baa_ma": 1.588,
+    "asof": "2026-12-29"
   },
   "pick": null,
   "orders": [],
   "why": [
-    "gear WHEEL: close 343.40 above its 200-day average 313.22; 21-day vol 20.2% at or below its 1-year median 23.4%",
+    "gear WHEEL: close 339.98 above its 200-day average 313.65; 21-day vol 20.1% at or below its 1-year median 23.4%",
     "earnings 2027-02-01 fall inside the 2027-02-19 expiry: no new short tonight"
   ],
-  "generated_utc": "2026-12-30T10:15:09Z",
+  "generated_utc": "2026-12-31T10:08:02Z",
   "session": "platform",
-  "run": "https://github.com/yangpuhan/Fintech535/actions/runs/52728687837",
+  "run": "https://github.com/yangpuhan/Fintech535/actions/runs/52945135556",
   "open_orders": []
 }
