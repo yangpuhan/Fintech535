@@ -1,11 +1,11 @@
 {
-  "decided": "2026-12-30",
+  "decided": "2026-12-31",
   "for": "2027-01-04",
-  "spot": 339.98,
+  "spot": 337.33,
   "gear": "wheel",
   "signals": {
-    "close": 339.98,
-    "sma": 313.65,
+    "close": 337.33,
+    "sma": 314.07,
     "rv": 20.1,
     "rv_median": 23.4,
     "up": true,
@@ -27,20 +27,19 @@
     "premium": null
   },
   "credit": {
-    "stress": false,
-    "baa": 1.57,
-    "baa_ma": 1.588,
-    "asof": "2026-12-29"
+    "stress": true,
+    "baa": 1.59,
+    "baa_ma": 1.586,
+    "asof": "2026-12-30"
   },
   "pick": null,
   "orders": [],
   "why": [
-    "gear WHEEL: close 339.98 above its 200-day average 313.65; 21-day vol 20.1% at or below its 1-year median 23.4%",
-    "stale: the last close is 2026-12-30, but 2027-01-04 follows 2026-12-31, which Sanji has not resolved yet. No new orders this run."
+    "gear WHEEL: close 337.33 above its 200-day average 314.07; 21-day vol 20.1% at or below its 1-year median 23.4%",
+    "earnings 2027-02-01 fall inside the 2027-02-19 expiry: no new short tonight"
   ],
-  "stale": true,
-  "generated_utc": "2026-12-31T15:56:38Z",
+  "generated_utc": "2027-01-01T10:38:20Z",
   "session": "platform",
-  "run": "https://github.com/yangpuhan/Fintech535/actions/runs/52994795281",
+  "run": "https://github.com/yangpuhan/Fintech535/actions/runs/53126688658",
   "open_orders": []
 }
